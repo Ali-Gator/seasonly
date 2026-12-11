@@ -195,14 +195,6 @@ fold items in.
   the post-card sizes (0.55 em, nowrap, hex 0.5 em); only the story rows sharing the list height are
   still missing
 
-- **[BL-27] The GPT-alternative page goes stale on December 11** — its title, description, h1
-  and lead say the GPT "is retiring" on December 11, 2026. Re-check OpenAI's FAQ and switch the
-  copy to the past tense ("has retired") on that date, or sooner if OpenAI moves it.
-  _Refs:_ `apps/web/src/lib/site/routes.ts`, `apps/web/src/app/(site)/color-analysis-gpt-alternative/page.tsx`
-  · _Status:_ deferred — December 11, 2026. Still the date on 2026-10-20 (OpenAI help article
-  20001519 via search; the page itself answers 403). Enterprise workspaces retire on February 11,
-  2027, so "has retired" must not read as universal (backlog-16 triage)
-
 - **[BL-28] Two redirect hops on legacy URL shapes** — `http://www.seasonly.me/seasons` and
   `/seasons/warm-autumn/` each take two 308s to reach the canonical URL. Harmless on a new domain
   with no inbound links; collapse them at the Vercel domain level if links ever point there.

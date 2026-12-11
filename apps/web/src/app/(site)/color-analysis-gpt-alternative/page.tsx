@@ -36,7 +36,8 @@ const SECTION = "flex flex-col gap-(--space-4) border-t border-(--line) pt-(--sp
 
 /**
  * The color analysis GPT alternative, from canvas board "GptAlternative". Every retirement fact
- * is OpenAI's, from its FAQ, checked October 10, 2026 (t9-site-content task 3.9).
+ * is OpenAI's, from its FAQ, checked October 10, 2026 (t9-site-content task 3.9)
+ * and again on December 11, 2026, the retirement date (backlog-20).
  *
  * {@link openspec/specs/site-content/spec.md#requirement-the-gpt-alternative-page-states-only-sourced-facts}
  */
@@ -45,11 +46,11 @@ export default function Page() {
     <div className="flex max-w-[720px] flex-col gap-(--space-12)">
       <section className="flex flex-col gap-(--space-4)">
         <p className="overline">Color analysis GPT alternative</p>
-        <h1 className="h1">The color analysis GPT is retiring. Your colors don&apos;t have to.</h1>
+        <h1 className="h1">The color analysis GPT has retired. Your colors don&apos;t have to.</h1>
         <p className="lead text-(--ink-muted)">
-          OpenAI retires custom GPTs on December 11, 2026, color analysis GPTs among them. Seasonly
-          finds your season from one selfie and four questions, with a photo check, a draping
-          preview and a palette with hex codes.
+          OpenAI retired custom GPTs on December 11, 2026, color analysis GPTs among them, with a
+          later date for some Enterprise workspaces. Seasonly finds your season from one selfie and
+          four questions, with a photo check, a draping preview and a palette with hex codes.
         </p>
         <Button href="/analyze" block className="lg:w-auto lg:self-start">
           <Icon name="camera" size={18} />
@@ -62,11 +63,11 @@ export default function Page() {
 
       <section aria-labelledby="changes-title" className={SECTION}>
         <h2 className="h2" id="changes-title">
-          What changes on December 11
+          What changed on December 11
         </h2>
         <p className="text-(--ink-muted)">
-          OpenAI says custom GPTs and their pages become inaccessible on that date, so color
-          analysis GPTs stop working along with every other custom GPT.
+          OpenAI says custom GPTs and their pages became inaccessible on that date, so color
+          analysis GPTs stopped working along with every other custom GPT.
         </p>
         <p className="text-(--ink-muted)">
           Your past chats stay: OpenAI says existing conversations with custom GPTs remain
@@ -76,10 +77,10 @@ export default function Page() {
         </p>
         <p className="caption text-(--ink-muted)">
           Source: <a href={SOURCE}>OpenAI, Custom GPT retirement and migration FAQ</a>, checked
-          October 10, 2026.
+          December 11, 2026.
         </p>
         <Note icon="info" title="Keep your result">
-          If you have a season from the GPT, note it and the colors you liked before then.
+          Your season from the GPT is still in your past chats. Note it and the colors you liked.
         </Note>
       </section>
 
