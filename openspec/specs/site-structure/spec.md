@@ -68,7 +68,7 @@ The site SHALL serve exactly these public page routes, each with the rendering a
 | `/seasons/<slug>`                 | One season page per slug                   | Static, 12 pages                         | Yes            |
 | `/how-it-works`                   | How the analysis works                     | Static                                   | Yes            |
 | `/sample-report`                  | A full sample report                       | Static                                   | Yes            |
-| `/color-analysis-gpt-alternative` | For users of the retiring GPT              | Static                                   | Yes            |
+| `/color-analysis-gpt-alternative` | For users of the retired GPT               | Static                                   | Yes            |
 | `/color-analysis-quiz`            | The four-question quiz on its own page     | Static                                   | Yes            |
 | `/privacy`                        | Privacy policy                             | Static                                   | Yes            |
 | `/terms`                          | Terms of use                               | Static                                   | Yes            |
