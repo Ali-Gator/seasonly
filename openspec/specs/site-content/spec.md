@@ -261,6 +261,11 @@ The section SHALL have an anchor that the listings can link to. It SHALL state o
 - **WHEN** `/color-analysis-gpt-alternative` is rendered
 - **THEN** the plugin section links `https://chatgpt.com/plugins/plugin_asdk_app_6acbdb86f03c81919029b7db183ef3dc`, and still names the server address `https://seasonly.me/api/mcp`
 
+#### Scenario: The plugin section links its Claude listing
+
+- **WHEN** `/color-analysis-gpt-alternative` is rendered
+- **THEN** the plugin section links `https://claude.ai/directory/connectors/seasonly`, and still names the server address `https://seasonly.me/api/mcp`
+
 ### Requirement: The sample report puts the palette first on a phone
 
 Below 1024 px wide, `/sample-report` SHALL show its palette straight after the season name and tagline, as a report does. The sample banner SHALL stay above the season, and its own "Find my colors" action SHALL be secondary, so the page's first screen has no primary action beside the palette. On a 375 × 812 phone the palette SHALL start in the first screen: at least half of its first swatch SHALL show without scrolling, since the banner above it pushes a 3-column swatch past the fold.

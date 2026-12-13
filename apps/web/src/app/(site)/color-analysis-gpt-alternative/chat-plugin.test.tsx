@@ -34,7 +34,8 @@ describe("/color-analysis-gpt-alternative#chat-plugin", () => {
     );
   });
 
-  it("links no directory listing before one is published", () => {
-    expect(section).not.toMatch(/chatgpt\.com\/apps|claude\.ai\/directory|claude\.com\/connectors/);
+  /** {@link openspec/specs/site-content/spec.md#scenario-the-plugin-section-links-its-claude-listing} */
+  it("links its Claude listing", () => {
+    expect(section).toContain('href="https://claude.ai/directory/connectors/seasonly"');
   });
 });
