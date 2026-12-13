@@ -216,7 +216,8 @@ fold items in.
 - **[BL-34] Claude calls the plugin only after a per-chat "Use"** — in claude.ai, a first prompt
   makes Claude search the connector directory, offer a "Use" button and answer from its own
   knowledge; once the user clicks "Use", later prompts call `find_season_family` directly. Host
-  behavior for custom connectors (it did not change with "Tools already loaded"); re-check once the
-  directory listing is live, and sharpen the tool description only if listed connectors still skip it.
+  behavior for custom connectors (host check 6.3, 2026-10-11; it did not change with "Tools already
+  loaded"). Re-check with the listed connector, and sharpen the tool description only if it still
+  skips the call.
   _Refs:_ `openspec/specs/chat-plugin/spec.md`, `docs/chat-plugin-listing.md` · _Status:_ open —
-  the directory listing went live on 2026-12-13 (host check 6.3, 2026-10-11)
+  the directory listing went live on 2026-12-13
