@@ -107,6 +107,10 @@ In `docs/chat-plugin-screenshots/`, taken in task 6.3 on 2026-10-11, each with i
 2. `2-winter.png`: positive case 2, the Winter card.
 3. `3-no-result.png`: "Run the Seasonly quiz with all four answers as unsure.", the no-result card.
 
+## Claude listing
+
+**Published:** approved as a community connector and published by the user on 2026-12-13 at `https://claude.ai/directory/connectors/seasonly`; the site's plugin section links it.
+
 ## ChatGPT package
 
 **Publisher:** the organization's only verified identity is `Individual — OLEG GORDIENOV`, and the package's `developerName` and `author.name` match it exactly. OpenAI rejected 1.0.0, developer "Seasonly", on 2026-10-30: it could not confirm the brand belongs to a verified person or company. Since 1.0.1 the site's `/privacy`, `/terms#contact` and plugin section name him. Do not verify again in another organization: a person can verify only one, and repeat attempts may block access.

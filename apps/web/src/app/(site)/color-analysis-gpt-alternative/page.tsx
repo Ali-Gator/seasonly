@@ -20,6 +20,9 @@ const MCP_URL = `${ORIGIN}/api/mcp`;
 const CHATGPT_LISTING =
   "https://chatgpt.com/plugins/plugin_asdk_app_6acbdb86f03c81919029b7db183ef3dc";
 
+/** The published Claude Connectors Directory listing (2026-12-13). */
+const CLAUDE_LISTING = "https://claude.ai/directory/connectors/seasonly";
+
 /** The board's 8 sample colors, read by name from the Soft Autumn palette. */
 const SAMPLE = softAutumnColors([
   "Terracotta",
@@ -177,6 +180,10 @@ export default function Page() {
           <h3 className="h3">How to add it</h3>
           <a href={CHATGPT_LISTING} className="label sn-navlink self-start">
             Add Seasonly in ChatGPT
+            <Icon name="arrow-right" size={18} />
+          </a>
+          <a href={CLAUDE_LISTING} className="label sn-navlink self-start">
+            Add Seasonly in Claude
             <Icon name="arrow-right" size={18} />
           </a>
           <p className="text-(--ink-muted)">
