@@ -146,7 +146,7 @@ export const ROUTES: readonly Route[] = [
     path: "/color-analysis-gpt-alternative",
     title: "Color analysis GPT alternative · Seasonly",
     description:
-      "The color analysis GPT is retiring. Seasonly finds your season from one selfie and four questions, with a photo check, a draping preview and a palette with hex codes.",
+      "The color analysis GPT has retired. Seasonly finds your season from one selfie and four questions, with a photo check, a draping preview and a palette with hex codes.",
     indexable: true,
     ready: true,
   },
