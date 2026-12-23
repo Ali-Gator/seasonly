@@ -219,5 +219,7 @@ fold items in.
   behavior for custom connectors (host check 6.3, 2026-10-11; it did not change with "Tools already
   loaded"). Re-check with the listed connector, and sharpen the tool description only if it still
   skips the call.
-  _Refs:_ `openspec/specs/chat-plugin/spec.md`, `docs/chat-plugin-listing.md` · _Status:_ open —
-  the directory listing went live on 2026-12-13
+  _Refs:_ `openspec/specs/chat-plugin/spec.md`, `docs/chat-plugin-listing.md` · _Status:_ gated —
+  a re-check in claude.ai with the listed connector, in Oleg's signed-in account: a fresh chat per
+  prompt, the old custom connector removed. The listing went live on 2026-12-13; no re-check is
+  recorded since (backlog-22 triage, 2026-12-23)
