@@ -10,6 +10,8 @@
 
 ## Members
 
+BL-107 and BL-120 have no spec delta on purpose: one edits a test helper, the other only the canvas.
+
 ### BL-118: the season page's palette save
 
 A new client component in `apps/web/src/lib/site-content/save-palette.tsx` renders the same anchor (`href`, `download`, text, classes) and replaces the one in `apps/web/src/app/(site)/seasons/[season]/page.tsx`. It reuses `fileFor`, `savePalette` and `downloadFile` from `@/lib/report/share`, `paletteUrl` and `paletteFile` from `@/lib/palette-image/file`, and `track` from `@/lib/analytics`. `share.ts` and the report's `SaveButton` do not change.
@@ -55,7 +57,7 @@ Done in triage on the MVP canvas (https://claude.ai/artifact/Q83bgjLjtYk2sS1ovCf
 - "16 /seasons/soft-autumn · season template · 375" (`Season.dc.html`) ends after "Keep the palette on your phone", 7600 px tall. Its file name and title stay, because `site-content` and a comment in `page.tsx` name the board.
 - New: "16 /seasons/soft-autumn · season template · 375 · bottom (from the famous people)" (`Season-bottom.dc.html`), 375 × 2600 at x 4085, y 21800, under the 1280 board: famous people, neighbouring seasons, "Is this you?", footer. Copy and styling are unchanged.
 
-**Approved:** Oleg, 2026-12-23
+**Approved:** Oleg, 2026-12-23 — canvas version 82, boards "16 /seasons/soft-autumn · season template · 375" and "… · 375 · bottom"
 
 **Corrections to the bullet.** The board was declared 8500 px, over the canvas's 8000 px limit, and its content measured 10,025 px. The famous people had to move too: the top half still measured 8,097 px with them. The questions section was never drawn on this board; the user chose in `t21-searched-season-names` to reuse the How it works style without one.
 
