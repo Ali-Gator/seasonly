@@ -70,8 +70,8 @@ export type FlowEvent =
   | { type: "open-camera" }
   /** `/analyze?start=camera`: the capture step takes the opening guide's place. */
   | { type: "start-camera" }
-  /** The quiz page's answers from the address: the quiz counts as done. */
-  | { type: "preset-answers"; answers: QuizAnswers }
+  /** The quiz page's answers from the address: the quiz counts as done. Null changes nothing. */
+  | { type: "preset-answers"; answers: QuizAnswers | null }
   | { type: "checking"; id: number }
   | ({ type: "checked"; id: number; previewUrl: string | null } & (
       { problem: null; photo: PassedPhoto } | { problem: RetakeReason; photo: null }
@@ -149,7 +149,7 @@ export function reduce(s: FlowState, e: FlowEvent): FlowState {
       return step.name === "guide" && s.trail.length === 0 ? replace(s, CAMERA_START) : s;
     case "preset-answers":
       // {@link openspec/specs/capture-flow/spec.md#requirement-answers-from-the-quiz-page-skip-the-quiz}
-      return step.name === "guide" && s.trail.length === 0
+      return e.answers && step.name === "guide" && s.trail.length === 0
         ? { ...s, answers: e.answers, quizDone: true }
         : s;
     case "checking":

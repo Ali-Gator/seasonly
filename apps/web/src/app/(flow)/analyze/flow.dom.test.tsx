@@ -497,6 +497,40 @@ describe("opening with the quiz page's answers", () => {
     expect(heading()).toBe(QUESTION_1);
   });
 
+  /** {@link openspec/specs/capture-flow/spec.md#scenario-the-router-sync-after-ignored-answers} */
+  it("syncs the router in the task that strips ignored answers", async () => {
+    act(() => root.unmount());
+    history.replaceState({ __NA: true }, "", "/analyze?veins=green");
+    // Outside `act`, which flushes passive effects itself. No timer or polling either: a later
+    // task lets React run them, so the sync would look on time without the fix.
+    const env = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+    env.IS_REACT_ACT_ENVIRONMENT = false;
+    const replace = vi.spyOn(history, "replaceState");
+    try {
+      const stripped = new Promise<void>((done) => {
+        replace.mockImplementation((state, unused, url) => {
+          History.prototype.replaceState.call(history, state, unused, url);
+          done();
+        });
+      });
+      root = createRoot(container);
+      root.render(
+        <StrictMode>
+          <Flow />
+        </StrictMode>,
+      );
+      await stripped;
+      for (let i = 0; i < 10; i++) await Promise.resolve();
+      expect(replace.mock.calls).toEqual([
+        [{ __NA: true }, "", "/analyze"],
+        [{}, "", "/analyze"],
+      ]);
+    } finally {
+      replace.mockRestore();
+      env.IS_REACT_ACT_ENVIRONMENT = true;
+    }
+  });
+
   /** {@link openspec/specs/capture-flow/spec.md#scenario-reload-after-opening-with-answers} */
   it("starts the quiz with no answer after a reload", async () => {
     await reopenAt(`/analyze?${ANSWERS}`);
