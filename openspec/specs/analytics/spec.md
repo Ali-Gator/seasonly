@@ -28,6 +28,7 @@ export function ShareButton(props: { /* … */ place?: "header" | "actions" }): 
 | `share_tapped`          | `ShareButton`, after `shareSeason`                 | `place`, `outcome` (`shared`, `panel`, `cancelled` for idle)                                                 |
 | `share_card_downloaded` | the share panel's Download links                   | `ratio` (`story`, `post`)                                                                                    |
 | `palette_saved`         | `SaveButton`, on `saved`                           | `method` (`download` when the closure ran, else `share-sheet`)                                               |
+| `season_palette_saved`  | `save-palette.tsx`, a season page's save link      | `method` (`share-sheet`, `download`)                                                                         |
 | `premium_tapped`        | `PremiumCard`, on `clicked`                        | none                                                                                                         |
 
 ## Behavior
