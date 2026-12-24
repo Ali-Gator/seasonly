@@ -85,14 +85,6 @@ fold items in.
   triage, 2026-10-13); still 26 tuning / 8 holdout people and no quiz answers in the manifest
   (backlog-2 triage, 2026-10-13)
 
-- **[BL-49] Gate the eval on the CI run** — the weekly `eval-weekly.yml` run only reports its
-  metrics beside the committed `results.json`, so nothing fails when a fresh run disagrees. Make the
-  weekly run extract cold and fail on any difference in a ratcheted tuning metric.
-  _Refs:_ `.github/workflows/eval-weekly.yml`, `evals/gate.ts` · _Status:_ open — ten scheduled runs
-  in a row passed with the four ratcheted tuning metrics equal to the committed ones, but only the
-  first fetched photos and only the first two extracted; the rest reused caches, so waiting longer
-  proves nothing more (backlog-23 triage, 2026-12-24)
-
 - **[BL-50] Re-sweep the eye-white tint limit on the new measure** — `MAX_EYE_WHITE_CHROMA`
   (C\*ab 22) was tuned on the old brightest-40% eye white; tuning `tint` false rejects are 12 of 27.
   Swept in `backlog-2` triage (2026-10-13), C\*ab 20–32 in 0.1 steps, tuning set: every limit

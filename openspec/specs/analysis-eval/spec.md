@@ -44,7 +44,7 @@ export function tallyVerdicts(photos: { file; expect; verdict }[]): { sent: numb
 | Command            | Runs                                                   | Needs photos | Where                       |
 | ------------------ | ------------------------------------------------------ | ------------ | --------------------------- |
 | `pnpm eval:fetch`  | `node evals/fetch.ts`                                  | no           | local                       |
-| `pnpm eval:run`    | `vitest.config.eval-run.ts`, `evals/**/*.run.ts`       | yes          | local                       |
+| `pnpm eval:run`    | `vitest.config.eval-run.ts`, `evals/**/*.run.ts`       | yes          | local, and CI weekly        |
 | `pnpm test:eval`   | `vitest.config.eval.ts`, `evals/**/*.eval.ts`          | no           | CI                          |
 | `pnpm eval:vision` | `vitest.config.smoke.ts`, `eval-vision.smoke.ts`, paid | yes          | local, approved by the user |
 
@@ -56,9 +56,11 @@ Committed: `evals/manifest.json`, `results.json`, `baseline.json`, `vision-resul
 
 `eval:run` fetches missing photos, then for each photo reads the cached MediaPipe output, keyed by the photo's SHA-256 and `EXTRACTOR_VERSION`, or extracts it in headless Chromium: decode with EXIF orientation, scale to the app's `MAX_SIDE`, detect up to two faces, segment the hair, and crop the largest face as the app does. Node then runs the app's `pickFace`, `checkPhoto`, and for a pass `classify` on the traits the check returned, with no answers. Each usable photo that passes is also checked darkened (× 0.35), warm-cast (R × 1.15, B × 0.7) and grayscale (Rec. 709 luma). Metrics are rounded to four decimals.
 
-The input hash covers the core's sampling, photo-check, classifier and palettes sources and its index, the app's `faces.ts`, `photo.ts` and `mediapipe.ts`, `evals/*.ts` (not tests), `manifest.json`, and the pinned MediaPipe version. Only git-tracked files count. The gate compares agreement, accuracy and the catch rate (higher is better) and the false-reject rate (lower is better) with the baseline at tolerance 0.
+The input hash covers the core's sampling, photo-check, classifier and palettes sources and its index, the app's `faces.ts`, `photo.ts` and `mediapipe.ts`, `evals/*.ts` (not tests), `manifest.json`, and the pinned MediaPipe version. Only git-tracked files count. The gate (`pnpm test:eval`, on every push) compares agreement, accuracy and the catch rate (higher is better) and the false-reject rate (lower is better) with the baseline at tolerance 0.
 
 Measured on 2026-10-13 (34 people, 180 photos: 10 light, 12 medium, 12 deep; 8 new people held out by every second person per skin band, sorted by surname), after `backlog-1` replaced the second photo of two same-shoot pairs (p22/5, p26/2) with photos from other shoots and then changed the eye-white measure (irises left out, brightest 30%, `dark` below L* 24). Tuning set (26 people): agreement 0.5733, label accuracy 0.1765, false-reject rate 0.2269, catch rate 0.9167, trait spread temperature 0.3297, value 0.2303, clarity 0.1883. Holdout: agreement 0.55, accuracy 0.0588, false-reject rate 0.2941. The baseline was reset to the tuning figures with the user's approval when the set grew, and again after the swap, which left them at 0.5687, 0.1345, 0.2689 and 0.8812; the eye-white change raised it to the figures above. The 16-person set had measured 0.6021, 0.1806, 0.1806 and 0.8870 on 2026-10-09.
+
+`eval-weekly.yml` runs `eval:fetch` and `eval:run` on Mondays and on demand, with the photos cached by the manifest and no extraction cache. `node scripts/eval-drift.ts <fresh> <committed>` then prints the table for the job summary and exits 1 when a ratcheted tuning metric differs. The metric list is `RATCHETED` from `evals/gate.ts`.
 
 ## Edge Cases
 
@@ -67,7 +69,7 @@ Measured on 2026-10-13 (34 people, 180 photos: 10 light, 12 medium, 12 deep; 8 n
 - `EVAL_MANIFEST` without `EVAL_RESULTS`: refused, so a subset never overwrites the committed results.
 - A ratcheted metric missing from `baseline.json`: the gate fails.
 - Any edit to a hashed file, a Prettier reflow included: the results are stale until a fresh run.
-- A different machine re-extracts and may move a metric slightly; lowering the baseline needs the user's approval.
+- A different machine re-extracts and may move a metric slightly. On GitHub's runner that fails the weekly run, whichever way the metric moved; lowering the baseline needs the user's approval.
 
 ## Requirements
 

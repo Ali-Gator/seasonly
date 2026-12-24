@@ -16,9 +16,9 @@
 ## 3. Verify, delete, review, archive, ship
 
 - [x] 3.1 `pnpm fix`, `pnpm test`, `pnpm test:eval`; only if it says `results.json is stale`, run `pnpm eval:run`, commit `evals/results.json`, re-run
-- [ ] 3.2 Delete the shipped bullets BL-121, BL-122, BL-119, BL-49 and the dropped BL-04, BL-28 from `docs/backlog.md`
+- [x] 3.2 Delete the shipped bullets BL-121, BL-122, BL-119, BL-49 and the dropped BL-04, BL-28 from `docs/backlog.md`
 - [ ] 3.3 `/code-review high` in a fresh subagent; fix, log the rest as new BL items
-- [ ] 3.4 Update the permanent specs' non-requirement text, which archive leaves alone:
+- [x] 3.4 Update the permanent specs' non-requirement text, which archive leaves alone:
   - `palette-image`: the route re-encodes with `sharp`, and why there is no dithering
   - `report-page` Public Interface: `shareGate` in `share.ts`; `site-content`: `save-palette.tsx` reuses it
   - `analysis-eval`: `pnpm eval:run` also runs in CI weekly; the Edge Cases line on another machine moving a metric slightly now fails the weekly run
