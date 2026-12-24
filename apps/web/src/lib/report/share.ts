@@ -88,6 +88,28 @@ export async function savePalette({
   }
 }
 
+/**
+ * One share at a time: ignores a tap (undefined) while a share is pending, for 2 seconds at most,
+ * since some browsers never settle one. Hold it as `useState(shareGate)[0]`.
+ *
+ * {@link openspec/specs/site-content/spec.md#requirement-a-season-page-offers-its-palette-image-to-save}
+ */
+export function shareGate() {
+  let lockedUntil = 0;
+  return async <T>(share: () => Promise<T>): Promise<T | undefined> => {
+    const now = Date.now();
+    if (now < lockedUntil) return undefined;
+    const mine = (lockedUntil = now + 2_000);
+    try {
+      // No await before this: iOS refuses a share that starts after the tap.
+      return await share();
+    } finally {
+      // A share that settles late must not release a newer one's lock.
+      if (lockedUntil === mine) lockedUntil = 0;
+    }
+  };
+}
+
 /** Clicks a hidden download link: the file's object URL, or the image's own URL without one. */
 export function downloadFile(file: File | null, name: string, fallbackUrl: string) {
   const url = file ? URL.createObjectURL(file) : fallbackUrl;
