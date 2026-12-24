@@ -28,6 +28,7 @@ export function ShareButton(props: { /* … */ place?: "header" | "actions" }): 
 | `share_tapped`          | `ShareButton`, after `shareSeason`                 | `place`, `outcome` (`shared`, `panel`, `cancelled` for idle)                                                 |
 | `share_card_downloaded` | the share panel's Download links                   | `ratio` (`story`, `post`)                                                                                    |
 | `palette_saved`         | `SaveButton`, on `saved`                           | `method` (`download` when the closure ran, else `share-sheet`)                                               |
+| `season_palette_saved`  | `save-palette.tsx`, a season page's save link      | `method` (`share-sheet`, `download`)                                                                         |
 | `premium_tapped`        | `PremiumCard`, on `clicked`                        | none                                                                                                         |
 
 ## Behavior
@@ -228,3 +229,24 @@ The quiz page SHALL send one `quiz_page_completed` event each time the person ch
 
 - **WHEN** a person chooses "Add a selfie for your exact season" and a photo then passes
 - **THEN** PostHog receives `$pageview` (`/analyze`) once, its URL carrying the four answers, then `photo_checked` and `analysis_result`, and no `quiz_completed`
+
+### Requirement: A palette saved from a season page has its own event
+
+`season_palette_saved` SHALL fire when "Save the palette image" on a season page saves the image, with `method`: `share-sheet` when the share sheet took it, `download` when it was downloaded. A tap SHALL send at most one, and a closed share sheet SHALL send nothing. It SHALL carry no other property of its own.
+
+It is not a funnel step: a season page SHALL NOT send `palette_saved`, which stays the report's.
+
+#### Scenario: Saved through the share sheet
+
+- **WHEN** a person taps "Save the palette image" on a season page and the share sheet takes the image
+- **THEN** one `season_palette_saved` event is sent with `method` `share-sheet`, and no `palette_saved`
+
+#### Scenario: Saved by download
+
+- **WHEN** a person taps the link in a browser that cannot share files, or before the image is ready
+- **THEN** one `season_palette_saved` event is sent with `method` `download`
+
+#### Scenario: The share sheet is closed
+
+- **WHEN** a person taps the link and closes the share sheet
+- **THEN** no `season_palette_saved` event is sent

@@ -489,6 +489,12 @@ describe("answers from the quiz page", () => {
     expect(reduce(opened, preset)).toBe(opened);
   });
 
+  /** {@link openspec/specs/capture-flow/spec.md#scenario-the-router-sync-after-ignored-answers} */
+  it("returns the same state for ignored answers", () => {
+    const opening = initialState();
+    expect(reduce(opening, { type: "preset-answers", answers: null })).toBe(opening);
+  });
+
   /** {@link openspec/specs/capture-flow/spec.md#scenario-a-passing-photo-goes-straight-to-the-analysis} */
   it("sends the analysis with those answers when a photo passes", () => {
     const sent = run([preset, { type: "checking", id: 1 }, passed]);

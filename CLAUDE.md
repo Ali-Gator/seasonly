@@ -33,6 +33,18 @@ Tests (`__tests__`, `*.test.*`, `*.spec.*`), docs and markdown, config files (`*
 - Before proposing a change judged by the eval, check the eval can see the expected effect: on 16 people one photo moves exact agreement about 0.03 (`t15-white-balance`).
 - `pnpm fix` then `pnpm test` then `pnpm test:eval` is the manual phase gate. Only when `test:eval` says `results.json is stale`, run `pnpm eval:run` yourself (free, allowed in `.claude/settings.json`), commit `evals/results.json`, and re-run `test:eval`. Never `pnpm eval:vision`: it is paid. CI runs `ci.yml` (format, lint, typecheck, unit + citation gate), `openspec.yml` and `e2e.yml` on every push.
 
+## Workflow config
+
+Read by the global `/backlog-batch`, `/backlog-fix` and `phase-review` skills.
+
+- **Tracker:** the plan artifact linked at the top of this file. Backlog batches get no row.
+- **Gate commands:** `pnpm fix`, `pnpm test`, then `pnpm test:eval`. Only on `results.json is stale`: run exactly `pnpm eval:run` (free), commit `evals/results.json`, re-run `test:eval`. Lowering `baseline.json` needs the user's approval.
+- **Pre-push checks:** `pnpm format:check`, `pnpm lint`, `pnpm typecheck`.
+- **Paid scripts:** `pnpm test:smoke`, `pnpm eval:vision`, `scripts/generate-photos.ts`, anything that calls AI Gateway or Resend.
+- **Design source:** MVP canvas, https://claude.ai/artifact/Q83bgjLjtYk2sS1ovCffy3
+- **Importance order:** user-visible defect (wrong season or colors, lost photo or report, broken flow); privacy, legal, listing; spend (AI Gateway, Resend, Vercel); launch needs; internal correctness and test gaps; polish.
+- **Required checks on `main`:** `check`, `e2e`, `validate`.
+
 ## Backlog (`docs/backlog.md`)
 
 Do these without being asked, in every phase:

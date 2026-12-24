@@ -111,8 +111,11 @@ export function Flow() {
     const params = new URLSearchParams(location.search);
     const camera = params.get("start") === "camera";
     if (!camera && !QUESTIONS.some((q) => params.has(q))) return;
-    const answers = presetAnswers(location.search);
-    if (answers) dispatch({ type: "preset-answers", answers });
+    // Dispatched even when null, which changes nothing: a dispatch from a layout effect takes
+    // React's sync lane, which flushes the pending passive effects in this commit's own task, so
+    // the router sync below cannot land after a later link tap. It must stay a reducer dispatch:
+    // setting an equal `useState` value can bail out before React schedules anything.
+    dispatch({ type: "preset-answers", answers: presetAnswers(location.search) });
     if (camera) {
       opening.current = CAMERA_START;
       dispatch({ type: "start-camera" });

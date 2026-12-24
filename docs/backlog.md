@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-121**
+_Next id:_ **BL-122**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -35,23 +35,18 @@ fold items in.
   _Refs:_ `apps/web/src/lib/site-content/seasons.ts` (`an`), `t23-season-page-depth` review ·
   _Status:_ deferred — an outfit name whose letter and sound disagree
 
-- **[BL-118] A season page's palette save sends no event** — "Save the palette image" on a
-  season page is a plain download link, so season-page saves never reach the funnel review, and
-  on iOS the file lands in Files, not Photos. Reusing the report's `savePalette` (share sheet plus
-  `palette_saved`) needs a client component and an analytics spec decision on the event's source.
-  _Refs:_ `apps/web/src/app/(site)/seasons/[season]/page.tsx`, `t24-search-appearance` review ·
-  _Status:_ open
-
 - **[BL-119] The palette thumbnail loads the full 200 KB image** — the 96 px thumbnail on each
   season page downloads the 1080 × 1920 PNG. It loads lazily below the first screen. A small
   variant with `srcset` would save the bytes, but a second URL splits what image search indexes.
   _Refs:_ `apps/web/src/app/(site)/seasons/[season]/page.tsx`, `t24-search-appearance` design.md
   decision 5 · _Status:_ deferred — page-weight work, or Search Console showing the image indexed
 
-- **[BL-120] Board 16 Season 375 is cut off on the canvas** — the canvas caps a board at 8000
-  px and the phone season page is taller, so the board stops after the famous people; the
-  neighbours, questions and footer don't show. Split the board in two (top and bottom halves).
-  _Refs:_ MVP canvas `Season.dc.html`, `t24-search-appearance` task 1.2 · _Status:_ open
+- **[BL-121] The season page's save link stays dead if a share never settles** — `SavePalette`
+  ignores taps while `navigator.share` is pending. A browser that leaves that promise pending after
+  the sheet closes would swallow every later tap until a reload. Release the lock on a timeout, or
+  when the page is visible again. Hypothetical; never seen.
+  _Refs:_ `apps/web/src/lib/site-content/save-palette.tsx` (`sharing`), `backlog-22` review ·
+  _Status:_ deferred — a browser seen leaving the share pending
 
 ## Analysis
 
@@ -145,14 +140,6 @@ fold items in.
 
 ## Code quality
 
-- **[BL-115] A tap during hydration can still be lost on a quiz-answers address** — on a slow
-  fresh load of `/analyze?veins=green` (answers stripped, no `start=camera`), nothing dispatches,
-  so no passive flush is forced, and a link tap before the scheduled flush can be discarded by the
-  router sync's `replaceState`. The window is one scheduler task. No test performs a real tap: a
-  trusted-click e2e needs CPU throttling or a held scheduler. Unreproduced; known from the design.
-  _Refs:_ `apps/web/src/app/(flow)/analyze/flow.tsx`, `backlog-18` design ("Known gap") ·
-  _Status:_ open
-
 - **[BL-02] A hung crop upload is abandoned, not cancelled** — `upload()` in
   `@supabase/storage-js` 2.117 takes no abort signal, so after the 3 s timeout the request keeps
   running until the function's time limit ends it. It is harmless today because the response is
@@ -164,14 +151,6 @@ fold items in.
   and 2.118.0 and 3.0.0-next.29 still take none (backlog-15 triage, 2026-10-19)
 
 ## Testing
-
-- **[BL-107] The router-refresh e2e can read the page before the refresh commits** — `refreshRouter`
-  captures `history.state`'s tree once the sync microtask has run, not after its restore commits; if
-  that commit lands between the capture and the refresh, the tree-identity wait passes early and the
-  address and heading checks run before the refresh. BL-95 itself stays covered by the request-URL
-  `start` check. Capture the tree after the restore commits, or wait for the refresh's own commit.
-  Since backlog-18 its `setTimeout` wait is only margin, so the same edit can drop it.
-  _Refs:_ `e2e/analysis-flow.spec.ts` (`refreshRouter`), `backlog-16` review · _Status:_ open
 
 - **[BL-54] TikTok's in-app browser is untested against the bot check** — Instagram's passed on
   2026-10-17 (camera, analysis and report email on an iPhone, no 403). TikTok shows no tappable bio
@@ -219,5 +198,7 @@ fold items in.
   behavior for custom connectors (host check 6.3, 2026-10-11; it did not change with "Tools already
   loaded"). Re-check with the listed connector, and sharpen the tool description only if it still
   skips the call.
-  _Refs:_ `openspec/specs/chat-plugin/spec.md`, `docs/chat-plugin-listing.md` · _Status:_ open —
-  the directory listing went live on 2026-12-13
+  _Refs:_ `openspec/specs/chat-plugin/spec.md`, `docs/chat-plugin-listing.md` · _Status:_ gated —
+  a re-check in claude.ai with the listed connector, in Oleg's signed-in account: a fresh chat per
+  prompt, the old custom connector removed. The listing went live on 2026-12-13; no re-check is
+  recorded since (backlog-22 triage, 2026-12-23)

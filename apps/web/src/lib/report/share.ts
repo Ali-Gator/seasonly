@@ -4,7 +4,7 @@ import { paletteFile } from "@/lib/palette-image/file";
 
 /**
  * Share and save, pure so they are unit-tested. iOS Safari refuses `navigator.share` once the
- * tap's activation was spent awaiting a fetch, so the files are fetched when the page mounts and
+ * tap's activation was spent awaiting a fetch, so the files are fetched ahead of the tap and
  * handed over at once.
  *
  * @see openspec/specs/report-page/spec.md
