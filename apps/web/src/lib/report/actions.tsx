@@ -8,7 +8,7 @@ import { track } from "@/lib/analytics";
 
 import { paletteFile, paletteUrl } from "@/lib/palette-image/file";
 
-import { downloadFile, fileFor, savePalette, shareSeason } from "./share";
+import { downloadFile, fileFor, savePalette, shareGate, shareSeason } from "./share";
 
 /**
  * "Share my season" and "Save my palette": the phone's share sheet where it takes files, the
@@ -43,13 +43,16 @@ export function ShareButton({
   place?: "header" | "actions";
 }) {
   const panel = useRef<HTMLDialogElement>(null);
+  const gate = useState(shareGate)[0];
   useEffect(() => {
     void fileFor(storyUrl(slug), `seasonly-${slug}-story.png`);
   }, [slug]);
 
   const onClick = async () => {
     const file = await fileFor(storyUrl(slug), `seasonly-${slug}-story.png`);
-    const outcome = await shareSeason({ nav: navigator, file, season });
+    // After the fetch: a gate around it could expire first, and let two waiting taps both share.
+    const outcome = await gate(() => shareSeason({ nav: navigator, file, season }));
+    if (!outcome) return;
     track("share_tapped", { place, outcome: outcome === "idle" ? "cancelled" : outcome });
     if (outcome === "panel") panel.current?.showModal();
   };
@@ -123,6 +126,7 @@ export function SaveButtonView({ saved, onClick }: { saved: boolean; onClick: ()
 /** {@link openspec/specs/report-page/spec.md#requirement-save-my-palette-saves-the-palette-image} */
 export function SaveButton({ slug }: { slug: SeasonSlug }) {
   const [saved, setSaved] = useState(false);
+  const gate = useState(shareGate)[0];
   const name = paletteFile(slug);
   useEffect(() => {
     void fileFor(paletteUrl(slug), name);
@@ -131,15 +135,18 @@ export function SaveButton({ slug }: { slug: SeasonSlug }) {
   const onClick = async () => {
     const file = await fileFor(paletteUrl(slug), name);
     let downloaded = false;
-    const outcome = await savePalette({
-      nav: navigator,
-      file,
-      slug,
-      download: (f, n) => {
-        downloaded = true;
-        downloadFile(f, n, paletteUrl(slug));
-      },
-    });
+    // After the fetch, as in ShareButton. An ignored tap is undefined, so it stops below.
+    const outcome = await gate(() =>
+      savePalette({
+        nav: navigator,
+        file,
+        slug,
+        download: (f, n) => {
+          downloaded = true;
+          downloadFile(f, n, paletteUrl(slug));
+        },
+      }),
+    );
     if (outcome !== "saved") return;
     track("palette_saved", { method: downloaded ? "download" : "share-sheet" });
     setSaved(true);

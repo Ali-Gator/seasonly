@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
-import { savePalette, shareSeason } from "./share";
+import { savePalette, shareGate, shareSeason } from "./share";
 
 const story = new File([new Uint8Array([1])], "seasonly-soft-autumn-story.png", {
   type: "image/png",
@@ -123,5 +123,55 @@ describe("savePalette", () => {
       }),
     ).toBe("saved");
     expect(download).toHaveBeenCalledOnce();
+  });
+});
+
+describe("shareGate", () => {
+  /** Sets the clock, in ms after the first tap. */
+  function clock() {
+    const now = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
+    onTestFinished(() => now.mockRestore());
+    return (ms: number) => void now.mockReturnValue(1_000_000 + ms);
+  }
+  const pending = () => new Promise<string>(() => {});
+
+  /** {@link openspec/specs/site-content/spec.md#scenario-a-double-tap-on-the-save-link} */
+  it("runs the share inside the tap, and ignores a second one within 2 seconds", async () => {
+    const at = clock();
+    const gate = shareGate();
+    const first = vi.fn(pending);
+    const second = vi.fn(async () => "second");
+    void gate(first);
+    // Before any await: iOS refuses a share that starts after the tap.
+    expect(first).toHaveBeenCalledOnce();
+    at(1_999);
+    expect(await gate(second)).toBeUndefined();
+    expect(second).not.toHaveBeenCalled();
+    at(2_001);
+    expect(await gate(second)).toBe("second");
+  });
+
+  /** {@link openspec/specs/site-content/spec.md#requirement-a-season-page-offers-its-palette-image-to-save} */
+  it("takes the next share at once when the first one settled", async () => {
+    clock();
+    const gate = shareGate();
+    expect(await gate(async () => "first")).toBe("first");
+    await expect(gate(() => Promise.reject(new Error("refused")))).rejects.toThrow("refused");
+    expect(await gate(async () => "third")).toBe("third");
+  });
+
+  /** {@link openspec/specs/site-content/spec.md#requirement-a-season-page-offers-its-palette-image-to-save} */
+  it("keeps a newer share's lock when an older one settles late", async () => {
+    const at = clock();
+    const gate = shareGate();
+    let settleFirst = (_: string) => {};
+    const first = gate(() => new Promise<string>((r) => (settleFirst = r)));
+    at(2_001);
+    void gate(pending);
+    settleFirst("late");
+    expect(await first).toBe("late");
+    const third = vi.fn(async () => "third");
+    expect(await gate(third)).toBeUndefined();
+    expect(third).not.toHaveBeenCalled();
   });
 });

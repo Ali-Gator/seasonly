@@ -1,11 +1,11 @@
 "use client";
 
 import type { SeasonSlug } from "@seasonly/analysis";
-import { type MouseEvent, useCallback, useEffect, useRef } from "react";
+import { type MouseEvent, useCallback, useEffect, useRef, useState } from "react";
 
 import { track } from "@/lib/analytics";
 import { paletteFile, paletteUrl } from "@/lib/palette-image/file";
-import { downloadFile, fileFor, savePalette } from "@/lib/report/share";
+import { downloadFile, fileFor, savePalette, shareGate } from "@/lib/report/share";
 
 /**
  * A season page's save link: a plain download link in the server HTML, which hands the image to
@@ -18,7 +18,7 @@ import { downloadFile, fileFor, savePalette } from "@/lib/report/share";
 export function SavePalette({ slug }: { slug: SeasonSlug }) {
   const link = useRef<HTMLAnchorElement>(null);
   const file = useRef<File>(null);
-  const sharing = useRef(false);
+  const gate = useState(shareGate)[0];
   const url = paletteUrl(slug);
   const name = paletteFile(slug);
 
@@ -45,8 +45,6 @@ export function SavePalette({ slug }: { slug: SeasonSlug }) {
   }, [load]);
 
   const onClick = async (e: MouseEvent) => {
-    // A second share would be refused while the sheet is open, and then download.
-    if (sharing.current) return e.preventDefault();
     // Not ready, or files cannot be shared: the link's own download runs, since some in-app
     // browsers ignore the `blob:` one. A failed fetch is tried again, for the next tap.
     if (!file.current || !navigator.canShare?.({ files: [file.current] })) {
@@ -54,11 +52,11 @@ export function SavePalette({ slug }: { slug: SeasonSlug }) {
       return track("season_palette_saved", { method: "download" });
     }
     e.preventDefault();
-    sharing.current = true;
     let downloaded = false;
-    try {
-      // No await before this: iOS refuses a share that starts after the tap.
-      const outcome = await savePalette({
+    // No await before this: iOS refuses a share that starts after the tap. The gate ignores a
+    // second tap, whose share would be refused while the sheet is open, and then download.
+    const outcome = await gate(() =>
+      savePalette({
         nav: navigator,
         file: file.current,
         slug,
@@ -66,12 +64,10 @@ export function SavePalette({ slug }: { slug: SeasonSlug }) {
           downloaded = true;
           downloadFile(f, n, url);
         },
-      });
-      if (outcome === "idle") return;
-      track("season_palette_saved", { method: downloaded ? "download" : "share-sheet" });
-    } finally {
-      sharing.current = false;
-    }
+      }),
+    );
+    if (outcome !== "saved") return;
+    track("season_palette_saved", { method: downloaded ? "download" : "share-sheet" });
   };
 
   return (

@@ -27,6 +27,7 @@ Fonts, token colors and the kicker, title, footer and ground pieces come from `a
 - The image is board "11b Palette image" (`project/PaletteImage.dc.html` on the MVP canvas, the design system's PaletteCard, `.sn-palette*`), approved 2026-10-07, at 1080 px wide: 1 em is 64 px.
 - Two colors per row: 12 rows of best colors, then the "Neutrals" kicker and 3 rows of neutrals. The groups grow 12 : 3 and spread their rows over the height.
 - Each cell is a 2 × 1.1 em chip and the name (0.5 em, one line) over the uppercase hex (0.45 em).
+- The route re-encodes the rendered PNG with `sharp` to a 256-color palette (backlog-23), which halves it to about 100 KB. There is no dithering, because it would speckle the flat chips. The chip fills stay exact; text and chip edges shift slightly.
 - The route renders at build time; GET also answers 404 for an unknown season, for `next dev` and draft mode.
 
 ## Edge Cases
@@ -39,6 +40,8 @@ Fonts, token colors and the kicker, title, footer and ground pieces come from `a
 ### Requirement: Each season has a palette image
 
 For each of the 12 season slugs, `/images/palette/<slug>` SHALL answer a 1080 × 1920 PNG. It SHALL be generated at build time, so a request never renders. Any other slug SHALL answer 404.
+
+The PNG SHALL be at most 130,000 bytes. Making it smaller SHALL keep every chip's exact color.
 
 #### Scenario: Soft Autumn's palette image
 
@@ -54,6 +57,11 @@ For each of the 12 season slugs, `/images/palette/<slug>` SHALL answer a 1080 ×
 
 - **WHEN** `/images/palette/autumn` is requested
 - **THEN** it answers 404
+
+#### Scenario: A light image with exact colors
+
+- **WHEN** the palette image of each of the 12 slugs is rendered
+- **THEN** each is at most 130,000 bytes, and each of the season's 30 colors fills its chip with exactly its hex
 
 ### Requirement: A palette image shows all 30 colors with names and hex codes
 

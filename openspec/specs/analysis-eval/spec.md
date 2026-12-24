@@ -43,8 +43,8 @@ export function tallyVerdicts(photos: { file; expect; verdict }[]): { sent: numb
 
 | Command            | Runs                                                   | Needs photos | Where                       |
 | ------------------ | ------------------------------------------------------ | ------------ | --------------------------- |
-| `pnpm eval:fetch`  | `node evals/fetch.ts`                                  | no           | local                       |
-| `pnpm eval:run`    | `vitest.config.eval-run.ts`, `evals/**/*.run.ts`       | yes          | local                       |
+| `pnpm eval:fetch`  | `node evals/fetch.ts`                                  | no           | local, and CI weekly        |
+| `pnpm eval:run`    | `vitest.config.eval-run.ts`, `evals/**/*.run.ts`       | yes          | local, and CI weekly        |
 | `pnpm test:eval`   | `vitest.config.eval.ts`, `evals/**/*.eval.ts`          | no           | CI                          |
 | `pnpm eval:vision` | `vitest.config.smoke.ts`, `eval-vision.smoke.ts`, paid | yes          | local, approved by the user |
 
@@ -56,9 +56,11 @@ Committed: `evals/manifest.json`, `results.json`, `baseline.json`, `vision-resul
 
 `eval:run` fetches missing photos, then for each photo reads the cached MediaPipe output, keyed by the photo's SHA-256 and `EXTRACTOR_VERSION`, or extracts it in headless Chromium: decode with EXIF orientation, scale to the app's `MAX_SIDE`, detect up to two faces, segment the hair, and crop the largest face as the app does. Node then runs the app's `pickFace`, `checkPhoto`, and for a pass `classify` on the traits the check returned, with no answers. Each usable photo that passes is also checked darkened (× 0.35), warm-cast (R × 1.15, B × 0.7) and grayscale (Rec. 709 luma). Metrics are rounded to four decimals.
 
-The input hash covers the core's sampling, photo-check, classifier and palettes sources and its index, the app's `faces.ts`, `photo.ts` and `mediapipe.ts`, `evals/*.ts` (not tests), `manifest.json`, and the pinned MediaPipe version. Only git-tracked files count. The gate compares agreement, accuracy and the catch rate (higher is better) and the false-reject rate (lower is better) with the baseline at tolerance 0.
+The input hash covers the core's sampling, photo-check, classifier and palettes sources and its index, the app's `faces.ts`, `photo.ts` and `mediapipe.ts`, `evals/*.ts` (not tests), `manifest.json`, and the pinned MediaPipe version. Only git-tracked files count. The gate (`pnpm test:eval`, on every push) compares agreement, accuracy and the catch rate (higher is better) and the false-reject rate (lower is better) with the baseline at tolerance 0.
 
 Measured on 2026-10-13 (34 people, 180 photos: 10 light, 12 medium, 12 deep; 8 new people held out by every second person per skin band, sorted by surname), after `backlog-1` replaced the second photo of two same-shoot pairs (p22/5, p26/2) with photos from other shoots and then changed the eye-white measure (irises left out, brightest 30%, `dark` below L* 24). Tuning set (26 people): agreement 0.5733, label accuracy 0.1765, false-reject rate 0.2269, catch rate 0.9167, trait spread temperature 0.3297, value 0.2303, clarity 0.1883. Holdout: agreement 0.55, accuracy 0.0588, false-reject rate 0.2941. The baseline was reset to the tuning figures with the user's approval when the set grew, and again after the swap, which left them at 0.5687, 0.1345, 0.2689 and 0.8812; the eye-white change raised it to the figures above. The 16-person set had measured 0.6021, 0.1806, 0.1806 and 0.8870 on 2026-10-09.
+
+`eval-weekly.yml` runs `eval:fetch` and `eval:run` on Mondays and on demand, with the photos cached by the manifest and no extraction cache. `node scripts/eval-drift.ts <fresh> <committed>` then prints the table, for the log and the job summary, and exits 1 when a ratcheted tuning metric differs. The metric list is `RATCHETED` from `evals/gate.ts`.
 
 ## Edge Cases
 
@@ -67,7 +69,7 @@ Measured on 2026-10-13 (34 people, 180 photos: 10 light, 12 medium, 12 deep; 8 n
 - `EVAL_MANIFEST` without `EVAL_RESULTS`: refused, so a subset never overwrites the committed results.
 - A ratcheted metric missing from `baseline.json`: the gate fails.
 - Any edit to a hashed file, a Prettier reflow included: the results are stale until a fresh run.
-- A different machine re-extracts and may move a metric slightly; lowering the baseline needs the user's approval.
+- A different machine re-extracts and may move a metric slightly. On GitHub's runner that fails the weekly run, whichever way the metric moved; lowering the baseline needs the user's approval.
 
 ## Requirements
 
@@ -339,3 +341,35 @@ It holds no text the model wrote about a person. No unit, eval or E2E run SHALL 
 
 - **WHEN** the model returns `several-faces` for a photo with `expect: pass`
 - **THEN** `vision-results.json` counts it among the usable photos' `several-faces` verdicts
+
+### Requirement: The weekly run fails when it disagrees with the committed result
+
+Once a week, and on demand, CI SHALL run the eval on the real photos and compare the metrics with the committed `results.json`. The job SHALL fail when any ratcheted tuning metric differs from the committed one, in either direction, at the four decimals the results carry. A metric missing from one side SHALL count as a difference. The failure SHALL name each metric with both values.
+
+The job's summary SHALL show the ratcheted metrics and the pass rate for the tuning set and the holdout. A difference in the holdout or in the pass rate SHALL be shown and SHALL NOT fail the job.
+
+#### Scenario: The fresh run agrees
+
+- **WHEN** the four ratcheted tuning metrics equal the committed ones and the tuning pass rate is 0.6831 against 0.6761
+- **THEN** the job passes, and its summary shows the pass rate's difference
+
+#### Scenario: A ratcheted metric moved
+
+- **WHEN** the fresh tuning agreement is 0.5813 and the committed one is 0.5733
+- **THEN** the job fails naming agreement, with both values
+
+#### Scenario: Only the holdout moved
+
+- **WHEN** a holdout metric differs and every ratcheted tuning metric is equal
+- **THEN** the job passes, and its summary shows the holdout's difference
+
+### Requirement: The weekly run extracts every photo afresh
+
+The weekly run SHALL extract every photo's MediaPipe output itself. It SHALL NOT restore an extraction from an earlier run, because a cached one hides a change in the browser, the runner or the model files. The photos MAY come from a cache keyed by the manifest.
+
+**Unenforced:** no test reads the workflow file; the phase review checks it.
+
+#### Scenario: Two runs with the same photos
+
+- **WHEN** the weekly job runs twice with no change to the manifest
+- **THEN** the second run reuses the cached photos and extracts every one of them again

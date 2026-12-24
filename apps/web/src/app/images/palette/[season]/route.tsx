@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import sharp from "sharp";
 
 import { withErrorCapture } from "@/lib/observability/with-error-capture";
 import { OG_FONTS } from "@/lib/og";
@@ -24,6 +25,11 @@ export const GET = withErrorCapture(
     const { season } = await params;
     // Prerendering already answers 404 for other slugs; dev and draft mode reach this handler.
     if (!isSeason(season)) return new Response("Not found", { status: 404 });
-    return new ImageResponse(paletteImage(season), { ...SIZE, fonts: [...OG_FONTS] });
+    const image = new ImageResponse(paletteImage(season), { ...SIZE, fonts: [...OG_FONTS] });
+    // About half the bytes. No dithering: it would speckle the flat chips, whose hex must be exact.
+    const png = await sharp(await image.arrayBuffer())
+      .png({ palette: true, colours: 256, dither: 0, effort: 10 })
+      .toBuffer();
+    return new Response(new Uint8Array(png), { headers: image.headers });
   },
 );

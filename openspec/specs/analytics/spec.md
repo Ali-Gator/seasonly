@@ -110,6 +110,8 @@ An event SHALL fire from the person's action or from the outcome it reports, nev
 - `palette_saved` SHALL fire when "Save my palette" saves the image, with `method` (`share-sheet` or `download`). A cancelled share sheet SHALL send nothing.
 - `premium_tapped` SHALL fire once interest is recorded, and SHALL NOT fire for a failed tap.
 
+A tap that is ignored because a share is already open SHALL send nothing.
+
 None of them SHALL carry the report id or the address.
 
 #### Scenario: Sharing from a phone
@@ -131,6 +133,11 @@ None of them SHALL carry the report id or the address.
 
 - **WHEN** the interest route fails
 - **THEN** no `premium_tapped` event is sent
+
+#### Scenario: A double tap sends one event
+
+- **WHEN** a person taps "Share my season" twice at once on a phone whose share sheet accepts files, and completes the share
+- **THEN** one `share_tapped` event is sent, with `outcome` `shared`
 
 ### Requirement: No report id reaches PostHog
 

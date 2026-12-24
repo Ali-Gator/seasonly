@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-122**
+_Next id:_ **BL-126**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -35,18 +35,13 @@ fold items in.
   _Refs:_ `apps/web/src/lib/site-content/seasons.ts` (`an`), `t23-season-page-depth` review ·
   _Status:_ deferred — an outfit name whose letter and sound disagree
 
-- **[BL-119] The palette thumbnail loads the full 200 KB image** — the 96 px thumbnail on each
-  season page downloads the 1080 × 1920 PNG. It loads lazily below the first screen. A small
-  variant with `srcset` would save the bytes, but a second URL splits what image search indexes.
-  _Refs:_ `apps/web/src/app/(site)/seasons/[season]/page.tsx`, `t24-search-appearance` design.md
-  decision 5 · _Status:_ deferred — page-weight work, or Search Console showing the image indexed
-
-- **[BL-121] The season page's save link stays dead if a share never settles** — `SavePalette`
-  ignores taps while `navigator.share` is pending. A browser that leaves that promise pending after
-  the sheet closes would swallow every later tap until a reload. Release the lock on a timeout, or
-  when the page is visible again. Hypothetical; never seen.
-  _Refs:_ `apps/web/src/lib/site-content/save-palette.tsx` (`sharing`), `backlog-22` review ·
-  _Status:_ deferred — a browser seen leaving the share pending
+- **[BL-125] A late tap can download while the share sheet is pending** — the share lock ends after
+  2 seconds, so a tap after that with the sheet still pending is refused by the browser and
+  downloads the image, with an extra event. The design accepts it, on the belief that the open sheet
+  covers the page; nobody has checked that on a phone. If a phone takes the tap, lengthen the lock.
+  _Refs:_ `apps/web/src/lib/report/share.ts` (`shareGate`), `backlog-23` review · _Status:_ deferred
+  — until the iPhone check after the backlog-23 deploy shows the page taking a tap about 3 seconds
+  after the first
 
 ## Analysis
 
@@ -98,15 +93,6 @@ fold items in.
   triage, 2026-10-13); still 26 tuning / 8 holdout people and no quiz answers in the manifest
   (backlog-2 triage, 2026-10-13)
 
-- **[BL-49] Gate the eval on the CI run** — the weekly `eval-weekly.yml` run only reports its
-  metrics beside the committed `results.json`. Once it has proved stable, make CI hold a change to
-  a fresh run instead of the committed result.
-  _Refs:_ `.github/workflows/eval-weekly.yml`, `evals/gate.ts` · _Status:_ deferred — until four
-  consecutive weekly runs fetch cleanly and match the committed metrics within the drift the
-  analysis-eval spec allows another machine; 1 of 4 so far (the first scheduled run, `39233860137`
-  on 2026-10-19, fetched and passed; its metric match was not checked), and the spec's drift ("may
-  move a metric slightly") needs a number before this can close (backlog-15 triage, 2026-10-19)
-
 - **[BL-50] Re-sweep the eye-white tint limit on the new measure** — `MAX_EYE_WHITE_CHROMA`
   (C\*ab 22) was tuned on the old brightest-40% eye white; tuning `tint` false rejects are 12 of 27.
   Swept in `backlog-2` triage (2026-10-13), C\*ab 20–32 in 0.1 steps, tuning set: every limit
@@ -124,9 +110,9 @@ fold items in.
   requirement "Eye whites that cannot be measured do not reject a photo".
   _Refs:_ `packages/analysis/src/sampling/index.ts`, `openspec/changes/archive/*-backlog-1/design.md` · _Status:_ deferred —
   until about 50 production `photo_checked` events (PostHog, excluding preview hosts and Oleg's own
-  sessions) reach the eye-white step after the backlog-1 deploy; 9 so far from 4 people, 0 null, none since
-  2026-10-18. Counted on host `seasonly.me` only: Oleg's own sessions cannot be told apart (the
-  internal cohort is empty), so 9 is an upper bound (backlog-16 triage, 2026-10-20)
+  sessions) reach the eye-white step after the backlog-1 deploy; 33 so far from 17
+  people, 0 null. Counted on host `seasonly.me` only: Oleg's own sessions cannot be told apart, so
+  33 is an upper bound (backlog-23 triage, 2026-12-24)
 
 ## Privacy
 
@@ -134,9 +120,9 @@ fold items in.
   `photo_checked` carries the outline outcome and time (BL-68), set the wait from the late rate and
   the made-time spread.
   _Refs:_ `apps/web/src/lib/capture/photo.ts` · _Status:_ deferred — until about 50 production
-  `photo_checked` passes on host `seasonly.me` carry the outline outcome; 0 so far, no
-  `photo_checked` at all since the BL-68 deploy on 2026-10-19. Oleg's own sessions cannot be told
-  apart, so the count includes them (backlog-16 triage, 2026-10-20)
+  `photo_checked` passes on host `seasonly.me` carry the outline outcome; 22 so far, all `made`,
+  21 of them within 152 ms and one in 2,044 ms. Oleg's own sessions cannot be told apart, so the
+  count includes them (backlog-23 triage, 2026-12-24)
 
 ## Code quality
 
@@ -147,10 +133,26 @@ fold items in.
   storage-js that takes a signal.
   _Refs:_ `apps/web/src/lib/draping/crops.ts`, `openspec/specs/draping-preview/spec.md` ·
   _Status:_ deferred — until Sentry shows `crop upload failed` or `outline upload failed` events
-  whose cause is `timed out after 3 s`, or storage-js adds a signal to `upload()`; none in 90 days,
-  and 2.118.0 and 3.0.0-next.29 still take none (backlog-15 triage, 2026-10-19)
+  whose cause is `timed out after 3 s`, or storage-js adds a signal to `upload()`; 2.121.0 and
+  3.0.0-next.29 still take none (2026-12-24). Sentry last checked 2026-10-19, none in 90 days; it
+  could not be read in backlog-23 triage
 
 ## Testing
+
+- **[BL-123] The palette image tests render every image twice** — two cases in
+  `palette-image.test.ts` each render all 12 images, about 25 s apiece, and the pre-commit hook runs
+  them on every agent commit. Render once and share the bytes. In the same edit,
+  sample a pixel inside the Pure White chip: white is also the image's ground, so the count proves
+  the chip's color and not its fill.
+  _Refs:_ `apps/web/src/lib/palette-image/palette-image.test.ts`, `backlog-23` review · _Status:_
+  open — edits an existing test, so it needs approval
+
+- **[BL-124] The season page's double-tap test does not cite its scenario** — "shares once and sends
+  one event on a double tap" proves the site-content scenario but cites only analytics, so the
+  scenario's one citation is a unit test of the gate. Add the link.
+  _Refs:_ `apps/web/src/lib/site-content/save-palette.dom.test.tsx`,
+  `openspec/specs/site-content/spec.md#scenario-a-double-tap-on-the-save-link`, `backlog-23` review ·
+  _Status:_ open — edits an existing test, so it needs approval
 
 - **[BL-54] TikTok's in-app browser is untested against the bot check** — Instagram's passed on
   2026-10-17 (camera, analysis and report email on an iPhone, no 403). TikTok shows no tappable bio
@@ -162,35 +164,25 @@ fold items in.
 
 ## Design / UX
 
-- **[BL-04] The design system's ShareCard overflows on long names** — the approved
-  `bundle.css` sets post-card names at 0.75 em, and "Bright Turquoise" needs about 379 px of a
-  285 px column at 1080 px. A two-line season name ("Light Summer") also pushes the story card's
-  last color into its footer. The PNGs depart from the bundle to fix both (names 0.55 em on one
-  line, hex 0.5 em; story rows share the list height). Bring board 11 and `bundle.css` in line,
-  so a DOM ShareCard preview on the report matches the PNG.
-  _Refs:_ `openspec/specs/share-card/spec.md` (Behavior), MVP canvas board 11
-  (https://claude.ai/artifact/Q83bgjLjtYk2sS1ovCffy3) · _Status:_ deferred — until a page renders a
-  DOM card preview (none as of `backlog-15` triage, 2026-10-19). The canvas `bundle.css` already has
-  the post-card sizes (0.55 em, nowrap, hex 0.5 em); only the story rows sharing the list height are
-  still missing
-
-- **[BL-28] Two redirect hops on legacy URL shapes** — `http://www.seasonly.me/seasons` and
-  `/seasons/warm-autumn/` each take two 308s to reach the canonical URL. Harmless on a new domain
-  with no inbound links; collapse them at the Vercel domain level if links ever point there.
-  _Refs:_ `apps/web/next.config.ts`, Vercel domain settings · _Status:_ deferred — inbound links
-  to those shapes. PostHog never sees them (pageviews fire after the 308s) and Vercel Web Analytics
-  is off; measuring needs Search Console or Vercel request logs. No external referrer reached
-  `/seasons*` by 2026-10-20 (backlog-16 triage)
-
 - **[BL-32] Pre-fill `/analyze` from the plugin's answers** — the plugin's link opens the quiz
-  fresh, so a chat user answers the four questions twice.
-  _Refs:_ `openspec/specs/chat-plugin/spec.md`, `capture-flow` · _Status:_ deferred — if the funnel
-  shows drop-off at the quiz for `utm_source=chat-plugin`
+  fresh, so a chat user answers the four questions twice. `/analyze` already accepts the four answers
+  in its address (`handoffHref`, from the quiz page), so the link could carry them when all four were
+  given. That also needs new `/privacy#chat-plugin` wording, two existing test edits
+  (`result.test.ts`, `e2e/chat-plugin.spec.ts`), and the answers stripped from PostHog's
+  `$session_entry_url`, which would repeat them on every event of the visit.
+  _Refs:_ `apps/web/src/lib/mcp/result.ts` (`PLUGIN_LINK`), `openspec/specs/chat-plugin/spec.md`,
+  `capture-flow` · _Status:_ deferred — until about 20 people have opened `/analyze` with
+  `utm_source=chat-plugin`; 2 since 2026-10-13 (Oleg's call, backlog-23 triage, 2026-12-24)
 
 - **[BL-33] Rate-limit `/api/mcp`** — the endpoint is public and unauthenticated; a call is pure
-  computation, so no limit ships. Add a Vercel firewall rate-limit rule for `/api/mcp`, no code.
+  computation, so no limit ships. A plain per-IP Vercel firewall rule is the wrong fix now that both
+  listings are live: Claude's users share Anthropic's addresses and ChatGPT's share OpenAI's, and the
+  Hobby plan can count only by IP or JA4. If abuse shows, block its address, or start with a high
+  threshold in Log mode.
   _Refs:_ `apps/web/src/app/api/mcp/route.ts` · _Status:_ deferred — if Vercel usage shows abuse;
-  about 15 calls in 14 days by Sentry traces, no firewall config yet (backlog-15 triage, 2026-10-19)
+  usage could not be read on 2026-12-24 (the Vercel connection has no observability or firewall
+  access), so this is unverified, not clean. Last count: about 15 sampled Sentry traces in 14 days,
+  before the listings (backlog-15 triage, 2026-10-19)
 
 - **[BL-34] Claude calls the plugin only after a per-chat "Use"** — in claude.ai, a first prompt
   makes Claude search the connector directory, offer a "Use" button and answer from its own
@@ -201,4 +193,5 @@ fold items in.
   _Refs:_ `openspec/specs/chat-plugin/spec.md`, `docs/chat-plugin-listing.md` · _Status:_ gated —
   a re-check in claude.ai with the listed connector, in Oleg's signed-in account: a fresh chat per
   prompt, the old custom connector removed. The listing went live on 2026-12-13; no re-check is
-  recorded since (backlog-22 triage, 2026-12-23)
+  recorded since (backlog-23 triage, 2026-12-24). The tool description also never says when to use the
+  tool, which both directories ask for; add that only if the re-check shows Claude skipping it

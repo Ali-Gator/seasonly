@@ -42,6 +42,10 @@ pnpm test:eval
 What CI runs: fails when `results.json` is stale (an analysis, eval or manifest file changed
 since the run) or when a ratcheted metric is worse than `baseline.json`.
 
+Once a week, and on demand, `eval-weekly.yml` also runs `eval:run` in CI, extracting every photo
+afresh, and fails when a ratcheted metric differs from `results.json` in either direction. The
+holdout and the pass rate are only shown in its summary.
+
 `pnpm eval:vision` is a paid run: one real vision call per photo that passes the device check.
 Run it only after the user approves the spend.
 

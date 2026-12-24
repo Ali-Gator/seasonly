@@ -10,7 +10,7 @@ import type { SeasonSlug } from "@seasonly/analysis";
 import posthog from "posthog-js";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { SavePalette } from "./save-palette";
 
@@ -231,6 +231,24 @@ describe("the season page's save link", () => {
     expect(own()).toEqual([true, true]);
     expect(downloads()).toEqual([]);
     expect(events()).toEqual([saved("share-sheet")]);
+  });
+
+  /** {@link openspec/specs/site-content/spec.md#scenario-a-share-that-never-reports-back} */
+  it("shares again 2 seconds after a share that never settles", async () => {
+    const now = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
+    onTestFinished(() => now.mockRestore());
+    const share = shareSheet(() => new Promise(() => {}));
+    await render("true-winter");
+    await scroll(true);
+    link().click();
+    await settle();
+    now.mockReturnValue(1_002_001);
+    link().click();
+    await settle();
+    expect(share).toHaveBeenCalledTimes(2);
+    expect(own()).toEqual([true, true]);
+    expect(downloads()).toEqual([]);
+    expect(events()).toEqual([]);
   });
 
   /** {@link openspec/specs/site-content/spec.md#scenario-a-visit-that-never-reaches-the-link} */
