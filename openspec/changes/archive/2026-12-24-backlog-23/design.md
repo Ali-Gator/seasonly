@@ -81,6 +81,8 @@ In `apps/web/src/app/images/palette/[season]/route.tsx`, pass the `ImageResponse
 
 **One cold run before archive.** No cold extraction has run on GitHub's current image (ubuntu-26.04). Task 3.5 dispatches one from the branch. If a ratcheted metric differs there, BL-49 leaves the batch: revert its files and its delta, and set the bullet to `gated` with the two values. No new decision is needed.
 
+**Result (2026-12-24):** two cold extractions on ubuntu-26.04 passed, runs 51649903240 and 51650909401. In the second, all four ratcheted metrics equal the committed ones, on the tuning set and on the holdout. The pass rate is 0.6831 against 0.6761 on the tuning set and equal (0.6316) on the holdout. The table also goes to the log, through `tee`, because the job summary needs a signed-in browser. Both runs reused the cached photos, so the new save step after a fetch has not run yet.
+
 ### BL-04 and BL-28: dropped
 
 Delete both bullets. `share-card` already records how the PNGs lay out long names. No redirect changes.
