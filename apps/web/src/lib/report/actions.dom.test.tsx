@@ -8,7 +8,7 @@ import posthog from "posthog-js";
 import type { ReactNode } from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { SaveButton, ShareButton } from "./actions";
 
@@ -73,6 +73,32 @@ const click = (el: HTMLElement) =>
     el.click();
     await new Promise((r) => setTimeout(r, 0));
   });
+/** Taps twice in one task, as a double tap does. */
+const doubleClick = (el: HTMLElement) =>
+  act(async () => {
+    el.click();
+    el.click();
+    await new Promise((r) => setTimeout(r, 0));
+  });
+/** iOS's sheet: the first share stays open until `end`, and one more is refused meanwhile. */
+function openSheet() {
+  const first = Promise.withResolvers<void>();
+  const share = shareSheet(() =>
+    share.mock.calls.length === 1
+      ? first.promise
+      : Promise.reject(new DOMException("a share is pending", "InvalidStateError")),
+  );
+  const end = (how: () => void) =>
+    act(async () => {
+      how();
+      await new Promise((r) => setTimeout(r, 0));
+    });
+  return {
+    share,
+    complete: () => end(first.resolve),
+    close: () => end(() => first.reject(new DOMException("closed", "AbortError"))),
+  };
+}
 const events = () => vi.mocked(posthog.capture).mock.calls;
 
 describe("share events", () => {
@@ -118,6 +144,20 @@ describe("share events", () => {
       ["share_card_downloaded", { ratio: "post" }],
     ]);
   });
+
+  /**
+   * {@link openspec/specs/report-page/spec.md#scenario-a-double-tap-on-share-my-season}
+   * {@link openspec/specs/analytics/spec.md#scenario-a-double-tap-sends-one-event}
+   */
+  it("shares once on a double tap, without the panel or a second event", async () => {
+    const { share, complete } = openSheet();
+    await render(<ShareButton slug="soft-autumn" season="Soft Autumn" alts={ALTS} />);
+    await doubleClick(button("Share my season"));
+    await complete();
+    expect(share).toHaveBeenCalledOnce();
+    expect(container.querySelector("dialog")?.hasAttribute("open")).toBe(false);
+    expect(events()).toEqual([["share_tapped", { place: "actions", outcome: "shared" }]]);
+  });
 });
 
 describe("palette_saved", () => {
@@ -145,5 +185,34 @@ describe("palette_saved", () => {
     await click(button("Save my palette"));
     expect(share).toHaveBeenCalledOnce();
     expect(events()).toEqual([]);
+  });
+
+  /** {@link openspec/specs/report-page/spec.md#scenario-a-double-tap-then-a-closed-sheet} */
+  it("saves nothing on a double tap whose sheet is then closed", async () => {
+    const createUrl = vi.spyOn(URL, "createObjectURL");
+    onTestFinished(() => createUrl.mockRestore());
+    const { share, close } = openSheet();
+    await render(<SaveButton slug="soft-autumn" />);
+    await doubleClick(button("Save my palette"));
+    await close();
+    expect(share).toHaveBeenCalledOnce();
+    expect(createUrl).not.toHaveBeenCalled();
+    expect(container.textContent).toBe("Save my palette");
+    expect(events()).toEqual([]);
+  });
+
+  /** {@link openspec/specs/report-page/spec.md#scenario-a-save-that-never-reports-back} */
+  it("ignores a tap for 2 seconds after a share that never settles, then shares again", async () => {
+    const now = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
+    onTestFinished(() => now.mockRestore());
+    const { share } = openSheet();
+    await render(<SaveButton slug="soft-autumn" />);
+    await click(button("Save my palette"));
+    now.mockReturnValue(1_001_999);
+    await click(button("Save my palette"));
+    expect(share).toHaveBeenCalledOnce();
+    now.mockReturnValue(1_002_001);
+    await click(button("Save my palette"));
+    expect(share).toHaveBeenCalledTimes(2);
   });
 });
