@@ -4,9 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Button, Icon, ReportSection, Slot } from "@/components/ds";
-import { paletteFile, paletteUrl, SIZE } from "@/lib/palette-image/file";
+import { paletteUrl, SIZE } from "@/lib/palette-image/file";
 import { Colors, Group, LEFT, MakeupAndHair, RIGHT, SeasonTraits } from "@/lib/report/sections";
 import { Faq, seasonFaq } from "@/lib/site-content/faq";
+import { SavePalette } from "@/lib/site-content/save-palette";
 import { SeasonLink } from "@/lib/site-content/season-link";
 import {
   alsoTypedLine,
@@ -149,7 +150,7 @@ export default async function Season({ params }: Props) {
               </Group>
             ))}
           </ReportSection>
-          {/* A plain img and link, server-rendered, so image search sees the picture (design.md 5). */}
+          {/* A plain img, server-rendered, so image search sees the picture (design.md 5). */}
           <ReportSection overline="Palette image" title="Keep the palette on your phone">
             <div className="flex items-start gap-(--space-4)">
               {/* eslint-disable-next-line @next/next/no-img-element -- one URL for image search, as the report saves it */}
@@ -162,13 +163,7 @@ export default async function Season({ params }: Props) {
               />
               <div className="flex flex-col gap-(--space-2)">
                 <p>All 30 {name} colors in one image, sized for your phone.</p>
-                <a
-                  href={paletteUrl(season)}
-                  download={paletteFile(season)}
-                  className="label sn-navlink self-start"
-                >
-                  Save the palette image
-                </a>
+                <SavePalette slug={season} />
               </div>
             </div>
           </ReportSection>
