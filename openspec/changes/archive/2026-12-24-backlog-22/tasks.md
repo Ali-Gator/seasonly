@@ -20,4 +20,4 @@
   - `capture-flow` Behavior: replace the last sentence of the `?start=camera` bullet (names BL-115), and in the next bullet say `preset-answers` is dispatched on every strip, with null when the answers are ignored, and why
   - `site-content` Public Interface: add `save-palette.tsx`; Behavior: replace "a plain download link" and "The link sends no event (BL-118)", and say the phone board is two boards since canvas version 82
   - `analytics`: add the `season_palette_saved` row to the event table (fired from `save-palette.tsx`; `method`)
-- [ ] 3.5 Archive (`/opsx:archive` flow, no Tracker), preflight, push, PR, auto-merge with a merge commit; in the PR, name BL-34 as parked and say `CLAUDE.md` gained the Workflow config section, and ask the user to tap the link on a season page on an iPhone after the deploy: the share sheet should offer "Save Image"
+- [x] 3.5 Archive (`/opsx:archive` flow, no Tracker), preflight, push, PR, auto-merge with a merge commit; in the PR, name BL-34 as parked and say `CLAUDE.md` gained the Workflow config section, and ask the user to tap the link on a season page on an iPhone after the deploy: the share sheet should offer "Save Image"
