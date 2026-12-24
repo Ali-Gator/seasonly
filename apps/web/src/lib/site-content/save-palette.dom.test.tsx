@@ -129,13 +129,14 @@ describe("the season page's save link", () => {
    * {@link openspec/specs/site-content/spec.md#scenario-saving-where-files-cannot-be-shared}
    * {@link openspec/specs/analytics/spec.md#scenario-saved-by-download}
    */
-  it("downloads once in a browser that cannot share files", async () => {
+  it("leaves the link's own download to run in a browser that cannot share files", async () => {
     await render("soft-autumn");
     await scroll(true);
     link().click();
     await settle();
+    expect(own()).toEqual([false]);
     expect(downloads()).toEqual([
-      { href: "blob:palette", name: "seasonly-soft-autumn-palette.png" },
+      { href: "/images/palette/soft-autumn", name: "seasonly-soft-autumn-palette.png" },
     ]);
     expect(events()).toEqual([saved("download")]);
   });
@@ -177,6 +178,22 @@ describe("the season page's save link", () => {
       { href: `/images/palette/${slug}`, name: `seasonly-${slug}-palette.png` },
     ]);
     expect(events()).toEqual([saved("download")]);
+  });
+
+  /** {@link openspec/specs/site-content/spec.md#scenario-a-tap-after-a-failed-fetch} */
+  it("fetches again at the tap after a failed fetch, so the next tap shares", async () => {
+    const share = shareSheet(async () => {});
+    fetchImage.mockRejectedValueOnce(new TypeError("offline"));
+    await render("deep-autumn");
+    await scroll(true);
+    link().click();
+    await settle();
+    expect(share).not.toHaveBeenCalled();
+    link().click();
+    await settle();
+    expect(share).toHaveBeenCalledOnce();
+    expect(own()).toEqual([false, true]);
+    expect(events()).toEqual([saved("download"), saved("share-sheet")]);
   });
 
   /**

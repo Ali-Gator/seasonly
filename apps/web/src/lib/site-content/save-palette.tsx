@@ -1,7 +1,7 @@
 "use client";
 
 import type { SeasonSlug } from "@seasonly/analysis";
-import { type MouseEvent, useEffect, useRef } from "react";
+import { type MouseEvent, useCallback, useEffect, useRef } from "react";
 
 import { track } from "@/lib/analytics";
 import { paletteFile, paletteUrl } from "@/lib/palette-image/file";
@@ -22,6 +22,13 @@ export function SavePalette({ slug }: { slug: SeasonSlug }) {
   const url = paletteUrl(slug);
   const name = paletteFile(slug);
 
+  const load = useCallback(
+    () =>
+      void fileFor(url, name).then((f) => {
+        file.current = f;
+      }),
+    [url, name],
+  );
   useEffect(() => {
     if (!link.current) return;
     const observer = new IntersectionObserver(
@@ -29,21 +36,23 @@ export function SavePalette({ slug }: { slug: SeasonSlug }) {
         // The first report comes at once, wherever the link is.
         if (!entries.some((e) => e.isIntersecting)) return;
         observer.disconnect();
-        void fileFor(url, name).then((f) => {
-          file.current = f;
-        });
+        load();
       },
       { rootMargin: "200px" },
     );
     observer.observe(link.current);
     return () => observer.disconnect();
-  }, [url, name]);
+  }, [load]);
 
   const onClick = async (e: MouseEvent) => {
     // A second share would be refused while the sheet is open, and then download.
     if (sharing.current) return e.preventDefault();
-    // Not ready: the link's own download runs.
-    if (!file.current) return track("season_palette_saved", { method: "download" });
+    // Not ready, or files cannot be shared: the link's own download runs, since some in-app
+    // browsers ignore the `blob:` one. A failed fetch is tried again, for the next tap.
+    if (!file.current || !navigator.canShare?.({ files: [file.current] })) {
+      load();
+      return track("season_palette_saved", { method: "download" });
+    }
     e.preventDefault();
     sharing.current = true;
     let downloaded = false;

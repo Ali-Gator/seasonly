@@ -4,9 +4,9 @@
 
 Beside the palette image, each season page SHALL show a link "Save the palette image" that downloads that season's palette image as `seasonly-<slug>-palette.png`, the file name a report's "Save my palette" uses.
 
-In a browser that can share files, a tap on the link SHALL hand the image to the share sheet instead, so a phone can save it to its photos. When the image is not ready at the tap, or the browser refuses to share it, the link SHALL download it. A closed share sheet SHALL leave the page as it was and download nothing. The link SHALL look and read the same in every case, and SHALL be in the server-rendered page and download the image without JavaScript.
+In a browser that can share files, a tap on the link SHALL hand the image to the share sheet instead, so a phone can save it to its photos. When the image is not ready at the tap, or the browser refuses to share it, the link SHALL download it. A fetch that failed SHALL be tried again at the tap, so a later tap can share. A closed share sheet SHALL leave the page as it was and download nothing. The link SHALL look and read the same in every case, and SHALL be in the server-rendered page and download the image without JavaScript.
 
-The page SHALL NOT fetch the image for sharing before the link comes near the viewport, so a visit that never scrolls there downloads no palette image.
+The page SHALL NOT fetch the image for sharing before the link comes near the viewport, so a visit that never scrolls there does not fetch it for sharing.
 
 #### Scenario: The save link
 
@@ -32,6 +32,11 @@ The page SHALL NOT fetch the image for sharing before the link comes near the vi
 
 - **WHEN** a person taps the link before the image has been fetched, or after its fetch failed
 - **THEN** the link's own download runs
+
+#### Scenario: A tap after a failed fetch
+
+- **WHEN** the image's fetch failed, and the person taps the link twice in a browser that can share files, with the connection back
+- **THEN** the first tap downloads the image and fetches it again, and the second opens the share sheet
 
 #### Scenario: Closing the share sheet
 

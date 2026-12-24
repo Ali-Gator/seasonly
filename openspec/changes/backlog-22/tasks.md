@@ -15,7 +15,7 @@
 
 - [x] 3.1 `pnpm fix`, `pnpm test`, `pnpm test:eval`; only if it says `results.json is stale`, run `pnpm eval:run`, commit `evals/results.json`, re-run
 - [x] 3.2 Delete shipped bullets BL-118, BL-115, BL-107, BL-120 from `docs/backlog.md`
-- [ ] 3.3 `/code-review high` in a fresh subagent; fix, log the rest as new BL items
+- [x] 3.3 `/code-review high` in a fresh subagent; fix, log the rest as new BL items
 - [x] 3.4 Update the permanent specs' non-requirement text, which archive leaves alone:
   - `capture-flow` Behavior: replace the last sentence of the `?start=camera` bullet (names BL-115), and in the next bullet say `preset-answers` is dispatched on every strip, with null when the answers are ignored, and why
   - `site-content` Public Interface: add `save-palette.tsx`; Behavior: replace "a plain download link" and "The link sends no event (BL-118)", and say the phone board is two boards since canvas version 82

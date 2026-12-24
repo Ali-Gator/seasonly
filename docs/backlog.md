@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-121**
+_Next id:_ **BL-122**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -40,6 +40,13 @@ fold items in.
   variant with `srcset` would save the bytes, but a second URL splits what image search indexes.
   _Refs:_ `apps/web/src/app/(site)/seasons/[season]/page.tsx`, `t24-search-appearance` design.md
   decision 5 · _Status:_ deferred — page-weight work, or Search Console showing the image indexed
+
+- **[BL-121] The season page's save link stays dead if a share never settles** — `SavePalette`
+  ignores taps while `navigator.share` is pending. A browser that leaves that promise pending after
+  the sheet closes would swallow every later tap until a reload. Release the lock on a timeout, or
+  when the page is visible again. Hypothetical; never seen.
+  _Refs:_ `apps/web/src/lib/site-content/save-palette.tsx` (`sharing`), `backlog-22` review ·
+  _Status:_ deferred — a browser seen leaving the share pending
 
 ## Analysis
 
