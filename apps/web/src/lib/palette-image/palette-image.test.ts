@@ -7,6 +7,7 @@
 import { PALETTES } from "@seasonly/analysis";
 import { ImageResponse } from "next/og";
 import { createElement, type ReactElement } from "react";
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 import { dynamicParams, GET, generateStaticParams } from "@/app/images/palette/[season]/route";
@@ -95,6 +96,37 @@ describe("/images/palette/[season]", () => {
         height: 1920,
       });
     }
+  }, 180_000);
+
+  /** {@link openspec/specs/palette-image/spec.md#scenario-a-light-image-with-exact-colors} */
+  it("stays under 130,000 bytes and fills every chip with exactly its hex", async () => {
+    // The 2 × 1.1 em chip inside its 4 px edge, which tints the color, less a square of the
+    // 0.2 em radius at each corner.
+    const FILL = (2 * EM - 8) * (1.1 * EM - 8) - 4 * (0.2 * EM) ** 2;
+    const inexact: string[] = [];
+    const heavy: string[] = [];
+    for (const season of SEASON_SLUGS) {
+      const res = await GET(new Request(`http://localhost/images/palette/${season}`), {
+        params: Promise.resolve({ season }),
+      });
+      const png = await res.arrayBuffer();
+      if (png.byteLength > 130_000) heavy.push(`${season}: ${png.byteLength} bytes`);
+      const { data, info } = await sharp(png).raw().toBuffer({ resolveWithObject: true });
+      const pixels = new Map<number, number>();
+      for (let i = 0; i < data.length; i += info.channels) {
+        const rgb = data.readUIntBE(i, 3);
+        pixels.set(rgb, (pixels.get(rgb) ?? 0) + 1);
+      }
+      const { best, neutrals } = PALETTES[season];
+      const hexes = [...best, ...neutrals].map((c) => c.hex);
+      expect(new Set(hexes).size, `${season} repeats a hex, so its count is shared`).toBe(30);
+      for (const hex of hexes) {
+        const count = pixels.get(parseInt(hex.slice(1), 16)) ?? 0;
+        if (count < FILL) inexact.push(`${season} ${hex}: ${count} px`);
+      }
+    }
+    expect(inexact).toEqual([]);
+    expect(heavy).toEqual([]);
   }, 180_000);
 
   /** {@link openspec/specs/palette-image/spec.md#scenario-an-unknown-season} */

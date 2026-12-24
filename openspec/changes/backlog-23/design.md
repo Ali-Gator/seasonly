@@ -56,7 +56,7 @@ Each component holds its own gate, `useState(shareGate)[0]`.
 In `apps/web/src/app/images/palette/[season]/route.tsx`, pass the `ImageResponse` bytes through `sharp(...).png({ palette: true, colours: 256, dither: 0, effort: 10 })` and answer with them, keeping the `ImageResponse`'s own headers (content type, cache control). The route is prerendered, so this costs build time only.
 
 - **Dependency.** Add `sharp` to `apps/web` at the version the lockfile already holds for Next (0.35.5), so there is one copy. `pnpm-workspace.yaml` already allows its build script.
-- **Measured** on the live images: all 12 go from 2.41 MB to 1.15 MB, 92 to 106 KB each. True Spring, Soft Autumn and Deep Winter were re-encoded again for the sample: 1.24 to 1.35% of pixels changed, by at most 22 of 255 in a channel. The changes are on text and chip edges; the fills stay exact.
+- **Measured** on the 12 built images: 2.41 MB to 1.20 MB, 96 to 110 KB each. 1.24 to 1.57% of pixels change, by at most 33 of 255 in a channel (Bright Spring). The triage sample of True Spring, Soft Autumn and Deep Winter, which Decision 1 was made on, showed 1.24 to 1.35% and 22. The changes are on text and chip edges; the fills stay exact.
 - **`dither: 0`** matters: dithering would speckle the flat fills.
 - **Tests.** Through `GET`, for all 12 seasons: at most 130,000 bytes, and each of the 30 hexes covers a chip-sized count of pixels in the decoded image. Decode with `sharp`. The count, not mere presence, is what proves the fill.
 - `share-card` images are not touched.
