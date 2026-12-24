@@ -49,4 +49,5 @@ jobs:
         env:
           EVAL_RESULTS: ${{ runner.temp }}/results.json
       - name: Compare with the committed results
-        run: node scripts/eval-drift.ts "$RUNNER_TEMP/results.json" evals/results.json >> "$GITHUB_STEP_SUMMARY"
+        shell: bash # with pipefail, which the default shell lacks: tee would hide the script's exit
+        run: node scripts/eval-drift.ts "$RUNNER_TEMP/results.json" evals/results.json | tee -a "$GITHUB_STEP_SUMMARY"
