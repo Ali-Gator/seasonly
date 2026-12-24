@@ -48,6 +48,8 @@ export function SaveButton(props: { slug: SeasonSlug }): JSX.Element;
 export function fileFor(url: string, name: string): Promise<File | null>; // fetched once per page; a failure is retried
 export function shareSeason(input: { nav; file; season }): Promise<"shared" | "panel" | "idle">;
 export function savePalette(input: { nav; file; slug; download }): Promise<"saved" | "idle">;
+// One share at a time: undefined for a tap ignored while a share is pending, for 2 s at most
+export function shareGate(): <T>(share: () => Promise<T>) => Promise<T | undefined>;
 
 // apps/web/src/app/(report)/r/[id]/page.tsx
 export const dynamic = "force-dynamic";
@@ -65,7 +67,7 @@ export default function ReportPage(props: {
 - One DOM in phone reading order: the season's head, section 1 (the palette), the rest of the season block, sections 2–6, then the Premium card, the actions and the footer. From `lg` the main is a flow root: the head and the rest float left at 4 of 12 columns; section 1 and sections 2–6 float right at 7 of 12 (`LEFT`, `RIGHT` in `sections.tsx`). A last left block with the Premium card, actions (`lg:order-first`) and footer takes the same 4 of 12 but is not a float: it stays in flow with `clear: left` (`LEFT_LAST`), so it follows the agreement note instead of starting level with section 2 (BL-55). Swatch grids go to 6 columns there.
 - Personal text replaces the summary and the note body only when `textSource` is `personal`. The note's icon is a check for `agree`, info otherwise.
 - `ReportDraping` reads the rendered images in an effect: an image already failed before hydration (`complete && naturalWidth === 0`), or a later `error` event, switches to `DrapingView` with `deleted`.
-- The share and save buttons prefetch the story card and the palette PNG as Files on mount, so the tap calls `navigator.share` with its activation intact. Where `canShare({ files })` is false, Share opens the `<dialog>` panel of board 10e (both PNGs with `shareCardAlt` as alt text and download links), and Save clicks a hidden download link. An `AbortError` changes nothing.
+- The share and save buttons prefetch the story card and the palette PNG as Files on mount, so the tap calls `navigator.share` with its activation intact. Where `canShare({ files })` is false, Share opens the `<dialog>` panel of board 10e (both PNGs with `shareCardAlt` as alt text and download links), and Save clicks a hidden download link. An `AbortError` changes nothing. Each button holds its own `shareGate`, applied after the file is ready: around the fetch, a slow one could outlast the 2 s and let two waiting taps both share.
 - The Premium card gets the stored address only once interest exists, so a report nobody has tapped holds no address in its HTML.
 - `shareCardAlt` lives in `lib/share-card/alt.ts`, so the page does not load the card fonts.
 - Checked on a preview deployment 2026-10-09: 200 with `private, no-cache, no-store, max-age=0, must-revalidate` and `X-Robots-Tag: noindex`. A forced read failure answered 500 with board 10c and reached Sentry from `withTimeout`; `onRequestError` did not fire on Vercel.

@@ -35,29 +35,6 @@ fold items in.
   _Refs:_ `apps/web/src/lib/site-content/seasons.ts` (`an`), `t23-season-page-depth` review ·
   _Status:_ deferred — an outfit name whose letter and sound disagree
 
-- **[BL-119] The palette image is a 200 KB PNG** — each season page's 96 px thumbnail, its save
-  link and a report's "Save my palette" all download the same 1080 × 1920 PNG, 193 to 216 KB. A
-  small `srcset` variant would now add a download, because the save link fetches the full image
-  anyway. Re-encoding the PNG with a 256-color palette halves it at the same URL.
-  _Refs:_ `apps/web/src/app/images/palette/[season]/route.tsx`, `openspec/specs/palette-image/spec.md`
-  · _Status:_ open — the lighter image was approved on a sample (backlog-23 triage, 2026-12-24)
-
-- **[BL-121] The season page's save link stays dead if a share never settles** — `SavePalette`
-  ignores taps while `navigator.share` is pending, so a browser that leaves that promise pending
-  swallows every later tap until a reload. Browser vendors document it: iOS Safari before about 16.4
-  after "Save Image" (https://bugs.webkit.org/show_bug.cgi?id=231995), and Chromium says Android
-  does not always report the end of a share. Release the lock on a short timeout.
-  _Refs:_ `apps/web/src/lib/site-content/save-palette.tsx` (`sharing`), `backlog-22` review ·
-  _Status:_ open — the trigger, a browser seen leaving the share pending, is met by those two
-  sources; not yet seen on seasonly.me (backlog-23 triage, 2026-12-24)
-
-- **[BL-122] A double tap on a report's Save or Share starts a second share** — the report's buttons
-  have no lock. Outside Android the browser refuses the second share, which reads as a failed sheet:
-  "Save my palette" downloads and shows "Saved" even if the sheet is then closed, and "Share my
-  season" opens its panel behind the sheet. Each also sends an extra event.
-  _Refs:_ `apps/web/src/lib/report/actions.tsx`, `apps/web/src/lib/report/share.ts` · _Status:_
-  open — found by reading the code in backlog-23 triage, 2026-12-24
-
 ## Analysis
 
 - **[BL-102] Beauty filters pass the photo check** — the `filter` check flags only skin no
@@ -171,24 +148,6 @@ fold items in.
   deferred — until the TikTok account has 1,000 followers and its bio link
 
 ## Design / UX
-
-- **[BL-04] The design system's ShareCard overflows on long names** — the approved
-  `bundle.css` sets post-card names at 0.75 em, and "Bright Turquoise" needs about 379 px of a
-  285 px column at 1080 px. A two-line season name ("Light Summer") also pushes the story card's
-  last color into its footer. The PNGs depart from the bundle to fix both (names 0.55 em on one
-  line, hex 0.5 em; story rows share the list height). Bring board 11 and `bundle.css` in line,
-  so a DOM ShareCard preview on the report matches the PNG.
-  _Refs:_ `openspec/specs/share-card/spec.md` (Behavior), MVP canvas board 11
-  (https://claude.ai/artifact/Q83bgjLjtYk2sS1ovCffy3) · _Status:_ open — won't do:
-  no page renders a DOM card, and the report's panel shows the PNGs themselves. Oleg agreed to drop
-  it (backlog-23 triage, 2026-12-24)
-
-- **[BL-28] Two redirect hops on legacy URL shapes** — `http://www.seasonly.me/seasons` and
-  `/seasons/warm-autumn/` each take two 308s to reach the canonical URL. The first cannot be
-  collapsed on Vercel (http to https always redirects on the same host first). The second needs
-  hand-written slash redirects for the whole site.
-  _Refs:_ `apps/web/next.config.ts` · _Status:_ open — won't do: every chain ends at the right page.
-  Oleg agreed to drop it (backlog-23 triage, 2026-12-24)
 
 - **[BL-32] Pre-fill `/analyze` from the plugin's answers** — the plugin's link opens the quiz
   fresh, so a chat user answers the four questions twice. `/analyze` already accepts the four answers

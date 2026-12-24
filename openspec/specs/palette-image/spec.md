@@ -27,6 +27,7 @@ Fonts, token colors and the kicker, title, footer and ground pieces come from `a
 - The image is board "11b Palette image" (`project/PaletteImage.dc.html` on the MVP canvas, the design system's PaletteCard, `.sn-palette*`), approved 2026-10-07, at 1080 px wide: 1 em is 64 px.
 - Two colors per row: 12 rows of best colors, then the "Neutrals" kicker and 3 rows of neutrals. The groups grow 12 : 3 and spread their rows over the height.
 - Each cell is a 2 × 1.1 em chip and the name (0.5 em, one line) over the uppercase hex (0.45 em).
+- The route re-encodes the rendered PNG with `sharp` to a 256-color palette (backlog-23), which halves it to about 100 KB. There is no dithering, because it would speckle the flat chips. The chip fills stay exact; text and chip edges shift slightly.
 - The route renders at build time; GET also answers 404 for an unknown season, for `next dev` and draft mode.
 
 ## Edge Cases
