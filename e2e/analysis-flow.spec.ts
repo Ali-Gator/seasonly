@@ -211,15 +211,14 @@ test("a fresh load of the camera link keeps Back inside the flow, with no reload
 });
 
 /**
- * Refreshes Next's router once the camera start has settled and waits for the refresh to land. The
- * address already reads right before it, so only a finished refresh can show the parameter written
- * back. Returns the URL the refresh fetched: the router's own copy of the address.
+ * Refreshes Next's router and waits for the refresh to land. The address already reads right before
+ * it, so only a finished refresh can show the parameter written back. A marker in the history state
+ * tells the refresh's own commit from the flow's router sync: Next copies custom keys into the state
+ * it writes after a sync, and drops them after a refresh. Returns the URL the refresh fetched: the
+ * router's own copy of the address.
  */
 async function refreshRouter(page: Page): Promise<URL> {
   await page.waitForFunction(() => (window as { next?: { router?: unknown } }).next?.router);
-  // The capture step the caller waited for renders after the flow's mount commit, so its passive
-  // effects, and the sync microtask they queued, have already run; this timer is only margin.
-  await page.evaluate(() => new Promise((done) => setTimeout(done)));
   const refreshed = page.waitForResponse((r) => {
     const headers = r.request().headers();
     return (
@@ -230,17 +229,12 @@ async function refreshRouter(page: Page): Promise<URL> {
     );
   });
   await page.evaluate(() => {
-    const w = window as unknown as { treeBefore: unknown; next: { router: { refresh(): void } } };
-    w.treeBefore = history.state?.__PRIVATE_NEXTJS_INTERNALS_TREE;
-    w.next.router.refresh();
+    // Next's own keys stay in the state, so its history patch lets this through untouched.
+    history.replaceState({ ...history.state, beforeRefresh: true }, "");
+    (window as unknown as { next: { router: { refresh(): void } } }).next.router.refresh();
   });
   const response = await refreshed;
-  // The refreshed tree commits after the response, and Next's history updater writes a new tree.
-  await page.waitForFunction(
-    () =>
-      history.state?.__PRIVATE_NEXTJS_INTERNALS_TREE !==
-      (window as unknown as { treeBefore: unknown }).treeBefore,
-  );
+  await page.waitForFunction(() => !history.state?.beforeRefresh);
   return new URL(response.url());
 }
 
