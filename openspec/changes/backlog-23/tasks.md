@@ -10,8 +10,8 @@
 - [x] 2.4 BL-122 — the gate in `apps/web/src/lib/report/actions.tsx`, after `await fileFor(...)`, until 2.3 passes
 - [x] 2.5 BL-119 — failing test in `apps/web/src/lib/palette-image/palette-image.test.ts`, through `GET` for all 12 seasons: at most 130,000 bytes, and each of the 30 hexes covers a chip-sized count of pixels ({@link openspec/specs/palette-image/spec.md#scenario-a-light-image-with-exact-colors}). Add `sharp` to `apps/web` first, at the lockfile's 0.35.5
 - [x] 2.6 BL-119 — re-encode in `apps/web/src/app/images/palette/[season]/route.tsx`, until 2.5 passes. In `pnpm build` output confirm the 12 images are still prerendered, and compare the response headers with today's
-- [ ] 2.7 BL-49 — failing tests in a new `scripts/__tests__/eval-drift.test.ts` ({@link openspec/specs/analysis-eval/spec.md#scenario-the-fresh-run-agrees}, {@link openspec/specs/analysis-eval/spec.md#scenario-a-ratcheted-metric-moved}, {@link openspec/specs/analysis-eval/spec.md#scenario-only-the-holdout-moved}), and a metric missing from one side
-- [ ] 2.8 BL-49 — `scripts/eval-drift.ts`, until 2.7 passes; then `.github/workflows/eval-weekly.yml` (no extraction cache, the script as the compare step, the header comment) and `evals/README.md`, "What CI runs". Edit no `evals/*.ts`. Run the script by hand on `evals/results.json` against itself (exit 0) and against a copy with agreement changed (exit 1)
+- [x] 2.7 BL-49 — failing tests in a new `scripts/__tests__/eval-drift.test.ts` ({@link openspec/specs/analysis-eval/spec.md#scenario-the-fresh-run-agrees}, {@link openspec/specs/analysis-eval/spec.md#scenario-a-ratcheted-metric-moved}, {@link openspec/specs/analysis-eval/spec.md#scenario-only-the-holdout-moved}), and a metric missing from one side
+- [x] 2.8 BL-49 — `scripts/eval-drift.ts`, until 2.7 passes; then `.github/workflows/eval-weekly.yml` (no extraction cache, the script as the compare step, the header comment) and `evals/README.md`, "What CI runs". Edit no `evals/*.ts`. Run the script by hand on `evals/results.json` against itself (exit 0) and against a copy with agreement changed (exit 1)
 
 ## 3. Verify, delete, review, archive, ship
 
