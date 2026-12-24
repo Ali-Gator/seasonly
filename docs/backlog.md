@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-125**
+_Next id:_ **BL-126**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -34,6 +34,14 @@ fold items in.
   such a name joins an outfit.
   _Refs:_ `apps/web/src/lib/site-content/seasons.ts` (`an`), `t23-season-page-depth` review ·
   _Status:_ deferred — an outfit name whose letter and sound disagree
+
+- **[BL-125] A late tap can download while the share sheet is pending** — the share lock ends after
+  2 seconds, so a tap after that with the sheet still pending is refused by the browser and
+  downloads the image, with an extra event. The design accepts it, on the belief that the open sheet
+  covers the page; nobody has checked that on a phone. If a phone takes the tap, lengthen the lock.
+  _Refs:_ `apps/web/src/lib/report/share.ts` (`shareGate`), `backlog-23` review · _Status:_ deferred
+  — until the iPhone check after the backlog-23 deploy shows the page taking a tap about 3 seconds
+  after the first
 
 ## Analysis
 
@@ -133,7 +141,9 @@ fold items in.
 
 - **[BL-123] The palette image tests render every image twice** — two cases in
   `palette-image.test.ts` each render all 12 images, about 25 s apiece, and the pre-commit hook runs
-  them on every agent commit. Render once and share the bytes.
+  them on every agent commit. Render once and share the bytes. In the same edit,
+  sample a pixel inside the Pure White chip: white is also the image's ground, so the count proves
+  the chip's color and not its fill.
   _Refs:_ `apps/web/src/lib/palette-image/palette-image.test.ts`, `backlog-23` review · _Status:_
   open — edits an existing test, so it needs approval
 
