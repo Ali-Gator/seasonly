@@ -17,10 +17,10 @@
 
 - [x] 3.1 `pnpm fix`, `pnpm test`, `pnpm test:eval`; only if it says `results.json is stale`, run `pnpm eval:run`, commit `evals/results.json`, re-run
 - [x] 3.2 Delete the shipped bullets BL-121, BL-122, BL-119, BL-49 and the dropped BL-04, BL-28 from `docs/backlog.md`
-- [ ] 3.3 `/code-review high` in a fresh subagent; fix, log the rest as new BL items
+- [x] 3.3 `/code-review high` in a fresh subagent; fix, log the rest as new BL items
 - [x] 3.4 Update the permanent specs' non-requirement text, which archive leaves alone:
   - `palette-image`: the route re-encodes with `sharp`, and why there is no dithering
   - `report-page` Public Interface: `shareGate` in `share.ts`; `site-content`: `save-palette.tsx` reuses it
   - `analysis-eval`: `pnpm eval:run` also runs in CI weekly; the Edge Cases line on another machine moving a metric slightly now fails the weekly run
 - [ ] 3.5 BL-49 — push the branch, `gh workflow run eval-weekly.yml --ref backlog-23`, and wait for the run in the background. Green: note the run id and the holdout and pass-rate rows in design.md. A drift failure: take BL-49 out as design.md says. A failed photo fetch is not drift: re-run once
-- [ ] 3.6 Archive (`/opsx:archive` flow, no Tracker), preflight, push, PR, auto-merge with a merge commit. In the PR, name BL-04 and BL-28 as dropped, and ask the user to double-tap "Save my palette" on an iPhone after the deploy: the share sheet should open once
+- [ ] 3.6 Archive (`/opsx:archive` flow, no Tracker), preflight, push, PR, auto-merge with a merge commit. In the PR, name BL-04 and BL-28 as dropped, and ask the user to double-tap "Save my palette" on an iPhone after the deploy, then once more about 3 seconds later: the share sheet should open once, and the page should not take the late tap

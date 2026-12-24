@@ -101,7 +101,8 @@ describe("/images/palette/[season]", () => {
   /** {@link openspec/specs/palette-image/spec.md#scenario-a-light-image-with-exact-colors} */
   it("stays under 130,000 bytes and fills every chip with exactly its hex", async () => {
     // The 2 × 1.1 em chip inside its 4 px edge, which tints the color, less a square of the
-    // 0.2 em radius at each corner.
+    // 0.2 em radius at each corner. Pure White is also the ground's color, so its count proves the
+    // color and not the fill.
     const FILL = (2 * EM - 8) * (1.1 * EM - 8) - 4 * (0.2 * EM) ** 2;
     const inexact: string[] = [];
     const heavy: string[] = [];

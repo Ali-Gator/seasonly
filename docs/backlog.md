@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-123**
+_Next id:_ **BL-125**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -130,6 +130,19 @@ fold items in.
   could not be read in backlog-23 triage
 
 ## Testing
+
+- **[BL-123] The palette image tests render every image twice** — two cases in
+  `palette-image.test.ts` each render all 12 images, about 25 s apiece, and the pre-commit hook runs
+  them on every agent commit. Render once and share the bytes.
+  _Refs:_ `apps/web/src/lib/palette-image/palette-image.test.ts`, `backlog-23` review · _Status:_
+  open — edits an existing test, so it needs approval
+
+- **[BL-124] The season page's double-tap test does not cite its scenario** — "shares once and sends
+  one event on a double tap" proves the site-content scenario but cites only analytics, so the
+  scenario's one citation is a unit test of the gate. Add the link.
+  _Refs:_ `apps/web/src/lib/site-content/save-palette.dom.test.tsx`,
+  `openspec/specs/site-content/spec.md#scenario-a-double-tap-on-the-save-link`, `backlog-23` review ·
+  _Status:_ open — edits an existing test, so it needs approval
 
 - **[BL-54] TikTok's in-app browser is untested against the bot check** — Instagram's passed on
   2026-10-17 (camera, analysis and report email on an iPhone, no 403). TikTok shows no tappable bio

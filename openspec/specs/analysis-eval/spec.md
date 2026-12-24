@@ -43,7 +43,7 @@ export function tallyVerdicts(photos: { file; expect; verdict }[]): { sent: numb
 
 | Command            | Runs                                                   | Needs photos | Where                       |
 | ------------------ | ------------------------------------------------------ | ------------ | --------------------------- |
-| `pnpm eval:fetch`  | `node evals/fetch.ts`                                  | no           | local                       |
+| `pnpm eval:fetch`  | `node evals/fetch.ts`                                  | no           | local, and CI weekly        |
 | `pnpm eval:run`    | `vitest.config.eval-run.ts`, `evals/**/*.run.ts`       | yes          | local, and CI weekly        |
 | `pnpm test:eval`   | `vitest.config.eval.ts`, `evals/**/*.eval.ts`          | no           | CI                          |
 | `pnpm eval:vision` | `vitest.config.smoke.ts`, `eval-vision.smoke.ts`, paid | yes          | local, approved by the user |

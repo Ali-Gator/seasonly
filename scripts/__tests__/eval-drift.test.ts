@@ -1,4 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { describe, expect, it, onTestFinished } from "vitest";
 
 import { evalDrift } from "../eval-drift.ts";
 
@@ -71,5 +75,33 @@ describe("evalDrift", () => {
     expect(drifted).toEqual([]);
     expect(table).toContain("| tuning | catchRate | - | - | - |");
     expect(table).toContain("| holdout | agreement | - | - | - |");
+  });
+});
+
+describe("node scripts/eval-drift.ts", () => {
+  /** Runs the script as the weekly job does. */
+  function run(fresh: object) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "eval-drift-"));
+    onTestFinished(() => fs.rmSync(dir, { recursive: true }));
+    const files = [fresh, results()].map((r, i) => {
+      const file = path.join(dir, `${i}.json`);
+      fs.writeFileSync(file, JSON.stringify(r));
+      return file;
+    });
+    const script = path.join(import.meta.dirname, "../eval-drift.ts");
+    return spawnSync(process.execPath, [script, ...files], { encoding: "utf8" });
+  }
+
+  /** {@link openspec/specs/analysis-eval/spec.md#scenario-a-ratcheted-metric-moved} */
+  it("prints the table, names the metric with both values and exits 1", () => {
+    const { status, stdout, stderr } = run(results({ agreement: 0.5813 }));
+    expect(stdout).toContain("| tuning | agreement | 0.5733 | 0.5813 | 0.0080 |");
+    expect(stderr).toContain("::error::agreement drifted: 0.5813 in this run, 0.5733 in the");
+    expect(status).toBe(1);
+  });
+
+  /** {@link openspec/specs/analysis-eval/spec.md#scenario-only-the-holdout-moved} */
+  it("exits 0 when only the holdout moved", () => {
+    expect(run(results({}, { agreement: 0.6 })).status).toBe(0);
   });
 });

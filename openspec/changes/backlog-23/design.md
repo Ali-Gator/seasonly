@@ -67,7 +67,7 @@ In `apps/web/src/app/images/palette/[season]/route.tsx`, pass the `ImageResponse
 
 `.github/workflows/eval-weekly.yml`:
 
-- Drop the extraction cache step. Keep the photo cache. A cold extraction with cached photos took 3m23s, inside the 30-minute limit.
+- Drop the extraction cache step. Keep the photo cache, saved right after the fetch: `actions/cache` saves only when the job passes, so a drift failure would lose the photos. A cold extraction with cached photos took 3m23s, inside the 30-minute limit.
 - Replace the inline report with `node scripts/eval-drift.ts <fresh> <committed>`, without `continue-on-error`. It writes the same table to the job summary, adds `passRate`, and exits 1 on drift.
 - Update the header comment, which says "report-only".
 

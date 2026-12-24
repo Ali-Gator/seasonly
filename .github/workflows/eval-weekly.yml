@@ -31,13 +31,20 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       # The photos change only with the manifest, so Commons is hit only then or on eviction. No
       # restore-keys: eval:fetch skips a file that exists, so a photo swapped at the same path
-      # would restore stale and fail its hash.
-      - uses: actions/cache@v4
+      # would restore stale and fail its hash. Saved right after the fetch: `actions/cache` saves only
+      # when the whole job passes, so a drift failure would lose the photos.
+      - uses: actions/cache/restore@v4
+        id: photos
         with:
           # The pNN folders only: a `!` exclusion of .cache does not stop tar recursing into it.
           path: evals/photos/p*
           key: eval-photos-${{ hashFiles('evals/manifest.json') }}
       - run: pnpm eval:fetch
+      - uses: actions/cache/save@v4
+        if: steps.photos.outputs.cache-hit != 'true'
+        with:
+          path: evals/photos/p*
+          key: ${{ steps.photos.outputs.cache-primary-key }}
       - run: pnpm eval:run
         env:
           EVAL_RESULTS: ${{ runner.temp }}/results.json
