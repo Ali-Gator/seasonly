@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-126**
+_Next id:_ **BL-129**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -36,12 +36,16 @@ fold items in.
   _Status:_ deferred — an outfit name whose letter and sound disagree
 
 - **[BL-125] A late tap can download while the share sheet is pending** — the share lock ends after
-  2 seconds, so a tap after that with the sheet still pending is refused by the browser and
-  downloads the image, with an extra event. The design accepts it, on the belief that the open sheet
-  covers the page; nobody has checked that on a phone. If a phone takes the tap, lengthen the lock.
+  2 seconds, so a tap after that with the sheet still pending is refused by the browser: a Save
+  downloads the image, "Share my season" opens its panel behind the sheet, and each sends an extra
+  event. The design accepts it, on the belief that the open sheet covers the page; nobody has checked
+  that on a phone. If a phone takes the tap, keep the lock and ignore the browser's
+  `InvalidStateError` for a longer, bounded time: a longer lock would also block Android, where a
+  second share works.
   _Refs:_ `apps/web/src/lib/report/share.ts` (`shareGate`), `backlog-23` review · _Status:_ deferred
   — until the iPhone check after the backlog-23 deploy shows the page taking a tap about 3 seconds
-  after the first
+  after the first; no result is recorded, and the iOS Simulator is not set up on Oleg's Mac
+  (backlog-24 triage, 2026-12-29)
 
 ## Analysis
 
@@ -110,9 +114,9 @@ fold items in.
   requirement "Eye whites that cannot be measured do not reject a photo".
   _Refs:_ `packages/analysis/src/sampling/index.ts`, `openspec/changes/archive/*-backlog-1/design.md` · _Status:_ deferred —
   until about 50 production `photo_checked` events (PostHog, excluding preview hosts and Oleg's own
-  sessions) reach the eye-white step after the backlog-1 deploy; 33 so far from 17
+  sessions) reach the eye-white step after the backlog-1 deploy; 36 so far from 18
   people, 0 null. Counted on host `seasonly.me` only: Oleg's own sessions cannot be told apart, so
-  33 is an upper bound (backlog-23 triage, 2026-12-24)
+  36 is an upper bound (backlog-24 triage, 2026-12-29)
 
 ## Privacy
 
@@ -120,9 +124,9 @@ fold items in.
   `photo_checked` carries the outline outcome and time (BL-68), set the wait from the late rate and
   the made-time spread.
   _Refs:_ `apps/web/src/lib/capture/photo.ts` · _Status:_ deferred — until about 50 production
-  `photo_checked` passes on host `seasonly.me` carry the outline outcome; 22 so far, all `made`,
-  21 of them within 152 ms and one in 2,044 ms. Oleg's own sessions cannot be told apart, so the
-  count includes them (backlog-23 triage, 2026-12-24)
+  `photo_checked` passes on host `seasonly.me` carry the outline outcome; 25 so far, all `made`,
+  24 of them within 152 ms and one in 2,044 ms. Oleg's own sessions cannot be told apart, so the
+  count includes them (backlog-24 triage, 2026-12-29)
 
 ## Code quality
 
@@ -137,13 +141,20 @@ fold items in.
   3.0.0-next.29 still take none (2026-12-24). Sentry last checked 2026-10-19, none in 90 days; it
   could not be read in backlog-23 triage
 
+- **[BL-127] The face and outline downloads have no time limit** — `readCrop` and `readMask` wait on
+  storage without a limit, so a hung download keeps the report's draping section empty, and the
+  function running, until the function's own limit. `download()` takes an abort signal: end it after
+  4 s, so the section falls back to its two colors.
+  _Refs:_ `apps/web/src/lib/draping/crops.ts` (`supabaseDownload`),
+  `openspec/specs/draping-preview/spec.md` · _Status:_ open — found in backlog-24 triage, 2026-12-29
+
 ## Testing
 
 - **[BL-123] The palette image tests render every image twice** — two cases in
   `palette-image.test.ts` each render all 12 images, about 25 s apiece, and the pre-commit hook runs
   them on every agent commit. Render once and share the bytes. In the same edit,
-  sample a pixel inside the Pure White chip: white is also the image's ground, so the count proves
-  the chip's color and not its fill.
+  check each chip's color in the element tree for all 12 seasons: Pure White is also the image's
+  ground, so for that chip the pixel count proves neither its color nor its fill.
   _Refs:_ `apps/web/src/lib/palette-image/palette-image.test.ts`, `backlog-23` review · _Status:_
   open — edits an existing test, so it needs approval
 
@@ -172,7 +183,7 @@ fold items in.
   `$session_entry_url`, which would repeat them on every event of the visit.
   _Refs:_ `apps/web/src/lib/mcp/result.ts` (`PLUGIN_LINK`), `openspec/specs/chat-plugin/spec.md`,
   `capture-flow` · _Status:_ deferred — until about 20 people have opened `/analyze` with
-  `utm_source=chat-plugin`; 2 since 2026-10-13 (Oleg's call, backlog-23 triage, 2026-12-24)
+  `utm_source=chat-plugin`; 2 since 2026-10-13 (Oleg's call, backlog-23 triage; still 2 on 2026-12-29)
 
 - **[BL-33] Rate-limit `/api/mcp`** — the endpoint is public and unauthenticated; a call is pure
   computation, so no limit ships. A plain per-IP Vercel firewall rule is the wrong fix now that both
@@ -180,9 +191,21 @@ fold items in.
   Hobby plan can count only by IP or JA4. If abuse shows, block its address, or start with a high
   threshold in Log mode.
   _Refs:_ `apps/web/src/app/api/mcp/route.ts` · _Status:_ deferred — if Vercel usage shows abuse;
-  usage could not be read on 2026-12-24 (the Vercel connection has no observability or firewall
-  access), so this is unverified, not clean. Last count: about 15 sampled Sentry traces in 14 days,
+  usage could not be read on 2026-12-24 or 2026-12-29 (the Vercel connection has no observability or
+  firewall access), so this is unverified, not clean. Last count: about 15 sampled Sentry traces in 14 days,
   before the listings (backlog-15 triage, 2026-10-19)
+
+- **[BL-126] A batch that cancels its own call holds `/api/mcp` open** — a JSON-RPC batch with a
+  `tools/call` and a `notifications/cancelled` for the same id is never answered, in either order, so
+  about 250 bytes hold the function open to its time limit. Drop the cancellations from a batch before
+  the handler sees it.
+  _Refs:_ `apps/web/src/app/api/mcp/route.ts`, `openspec/specs/chat-plugin/spec.md` · _Status:_ open —
+  found in backlog-24 triage, 2026-12-29, on the local production build; not seen in production
+
+- **[BL-128] The plugin's tool description does not say when the tool applies** — both directories ask
+  for it. Add one descriptive sentence; it goes live in ChatGPT and Claude on merge.
+  _Refs:_ `apps/web/src/lib/mcp/server.ts`, `openspec/specs/chat-plugin/spec.md` · _Status:_ open —
+  split from BL-34; wording approved (Oleg, 2026-12-29)
 
 - **[BL-34] Claude calls the plugin only after a per-chat "Use"** — in claude.ai, a first prompt
   makes Claude search the connector directory, offer a "Use" button and answer from its own
@@ -193,5 +216,5 @@ fold items in.
   _Refs:_ `openspec/specs/chat-plugin/spec.md`, `docs/chat-plugin-listing.md` · _Status:_ gated —
   a re-check in claude.ai with the listed connector, in Oleg's signed-in account: a fresh chat per
   prompt, the old custom connector removed. The listing went live on 2026-12-13; no re-check is
-  recorded since (backlog-23 triage, 2026-12-24). The tool description also never says when to use the
-  tool, which both directories ask for; add that only if the re-check shows Claude skipping it
+  recorded since (backlog-24 triage, 2026-12-29). BL-128 adds a sentence on when the tool applies
+  first (Oleg, 2026-12-29), so a pass cannot say whether the listing or the sentence did it
