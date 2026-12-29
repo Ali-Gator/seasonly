@@ -46,6 +46,17 @@ describe("palette image content", () => {
       style: { background: OG_COLORS.surface },
     });
   });
+
+  /** {@link openspec/specs/palette-image/spec.md#requirement-a-palette-image-shows-all-30-colors-with-names-and-hex-codes} */
+  it("asks for each season's 30 hexes in palette order", () => {
+    for (const slug of SEASON_SLUGS) {
+      const { best, neutrals } = PALETTES[slug];
+      const hexes = [...best, ...neutrals].map((c) => `chip:${c.hex}`);
+      expect(hexes).toHaveLength(30);
+      const chips = flatten(paletteImage(slug)).filter((t) => t.startsWith("chip:"));
+      expect(chips, slug).toEqual(hexes);
+    }
+  });
 });
 
 describe("palette image names", () => {
@@ -81,36 +92,25 @@ describe("/images/palette/[season]", () => {
   /**
    * {@link openspec/specs/palette-image/spec.md#scenario-soft-autumns-palette-image}
    * {@link openspec/specs/palette-image/spec.md#scenario-every-season}
+   * {@link openspec/specs/palette-image/spec.md#scenario-a-light-image-with-exact-colors}
    */
-  it("renders a 1080 × 1920 PNG for every season", async () => {
-    const params = await generateStaticParams();
-    expect(params).toHaveLength(12);
-    for (const p of params) {
-      const res = await GET(new Request(`http://localhost/images/palette/${p.season}`), {
-        params: Promise.resolve(p),
-      });
-      expect(res.status).toBe(200);
-      expect(res.headers.get("content-type")).toBe("image/png");
-      expect(pngSize(new Uint8Array(await res.arrayBuffer()))).toEqual({
-        width: 1080,
-        height: 1920,
-      });
-    }
-  }, 180_000);
-
-  /** {@link openspec/specs/palette-image/spec.md#scenario-a-light-image-with-exact-colors} */
-  it("stays under 130,000 bytes and fills every chip with exactly its hex", async () => {
+  it("renders every season as a 1080 × 1920 PNG under 130,000 bytes, every chip filled with exactly its hex", async () => {
     // The 2 × 1.1 em chip inside its 4 px edge, which tints the color, less a square of the
-    // 0.2 em radius at each corner. Pure White is also the ground's color, so its count proves the
-    // color and not the fill.
+    // 0.2 em radius at each corner. Pure White is also the ground's color, so its count proves
+    // neither its color nor its fill; the element-tree case above checks the color.
     const FILL = (2 * EM - 8) * (1.1 * EM - 8) - 4 * (0.2 * EM) ** 2;
     const inexact: string[] = [];
     const heavy: string[] = [];
-    for (const season of SEASON_SLUGS) {
+    const params = await generateStaticParams();
+    expect(params).toHaveLength(12);
+    for (const { season } of params) {
       const res = await GET(new Request(`http://localhost/images/palette/${season}`), {
         params: Promise.resolve({ season }),
       });
+      expect(res.status).toBe(200);
+      expect(res.headers.get("content-type")).toBe("image/png");
       const png = await res.arrayBuffer();
+      expect(pngSize(new Uint8Array(png))).toEqual({ width: 1080, height: 1920 });
       if (png.byteLength > 130_000) heavy.push(`${season}: ${png.byteLength} bytes`);
       const { data, info } = await sharp(png).raw().toBuffer({ resolveWithObject: true });
       const pixels = new Map<number, number>();
