@@ -217,7 +217,10 @@ describe("the season page's save link", () => {
     expect(events()).toEqual([saved("share-sheet")]);
   });
 
-  /** {@link openspec/specs/analytics/spec.md#requirement-a-palette-saved-from-a-season-page-has-its-own-event} */
+  /**
+   * {@link openspec/specs/site-content/spec.md#scenario-a-double-tap-on-the-save-link}
+   * {@link openspec/specs/analytics/spec.md#requirement-a-palette-saved-from-a-season-page-has-its-own-event}
+   */
   it("shares once and sends one event on a double tap", async () => {
     let close = () => {};
     const share = shareSheet(() => new Promise((r) => (close = r)));

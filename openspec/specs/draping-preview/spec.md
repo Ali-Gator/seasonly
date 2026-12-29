@@ -49,7 +49,7 @@ update storage.buckets set allowed_mime_types = array['image/jpeg', 'image/png']
 - The analyze route calls `after(() => storeCrop(reportId, crop))` once `saveReport` gives an id and the request had a photo. Saving first means a failed insert leaves no orphan crop, and `after()` keeps the reveal's latency unchanged.
 - With an outline, the route also calls `after(() => storeMask(reportId, mask))`, under the same condition. The two uploads run side by side, and one failing leaves the other alone.
 - `storeCrop` uploads `<id>.jpg` and `storeMask` `<id>.mask.png`, each with `contentType` from the extension (`contentType`) and `upsert: false`, racing a 3 s timeout. `upload()` takes no abort signal, so a hung upload is abandoned, not cancelled. A failure or timeout goes to Sentry and is flushed.
-- `readCrop` and `readMask` share one reader. It maps a `StorageApiError` with HTTP 404, or HTTP 400 with `statusCode "404"`, to null, unless its message names the bucket. A missing bucket and every other error is thrown.
+- `readCrop` and `readMask` share one reader. It downloads with a 4 s abort signal, as long as the report hides the face. A timeout is thrown like any store error, so the route answers 500. The reader maps a `StorageApiError` with HTTP 404, or HTTP 400 with `statusCode "404"`, to null, unless its message names the bucket. A missing bucket and every other error is thrown.
 - The face route checks the id against `REPORT_ID` before any store call. It answers 404 for a malformed id or a missing crop, and 200 with `Content-Type: image/jpeg`, `Cache-Control: private, no-store` and `X-Robots-Tag: noindex`. A thrown store error reaches Sentry through `withErrorCapture`, and Next answers 500. The outline route, `/api/face/<id>/mask`, does the same with `readMask` and `Content-Type: image/png`.
 - Only the server's secret key reaches the bucket: RLS on `storage.objects` with no policy refuses anon and authenticated.
 - Checked on a preview deployment 2026-10-07: a 29.8 KB crop stored after the response and served with `private, no-store`; a well-formed unknown id answered 404.
@@ -106,7 +106,7 @@ The crop store SHALL be a private bucket that accepts only `image/jpeg` and `ima
 
 ### Requirement: The face route serves a stored crop and nothing else
 
-`GET /api/face/<report id>` SHALL answer the stored crop as `image/jpeg` with `Cache-Control: private, no-store`, so no browser or CDN keeps a copy past the crop's deletion. An id that is not 22 URL-safe base64 characters SHALL answer 404 without reaching the store. An id with no stored crop SHALL answer 404. A store error SHALL answer 500 and be reported to Sentry.
+`GET /api/face/<report id>` SHALL answer the stored crop as `image/jpeg` with `Cache-Control: private, no-store`, so no browser or CDN keeps a copy past the crop's deletion. An id that is not 22 URL-safe base64 characters SHALL answer 404 without reaching the store. An id with no stored crop SHALL answer 404. A store error SHALL answer 500 and be reported to Sentry. A download still running after 4 s SHALL be cancelled and count as a store error, so the report shows its two colors instead of waiting.
 
 #### Scenario: A stored crop
 
@@ -122,6 +122,11 @@ The crop store SHALL be a private bucket that accepts only `image/jpeg` and `ima
 
 - **WHEN** `/api/face/<id>` is requested for a quiz-only report, an unknown id or a deleted crop
 - **THEN** it answers 404
+
+#### Scenario: The crop download hangs
+
+- **WHEN** the store has not finished sending the crop after 4 s
+- **THEN** the download is cancelled, the route answers 500, and Sentry receives the timeout
 
 ### Requirement: A photo result's outline is stored next to its crop
 
@@ -149,7 +154,7 @@ Whenever a photo result's crop is stored, the outline the request carried SHALL 
 
 ### Requirement: The outline route serves a stored outline and nothing else
 
-`GET /api/face/<report id>/mask` SHALL answer the stored outline as `image/png`, with `Cache-Control: private, no-store` and `X-Robots-Tag: noindex`. An id that is not 22 URL-safe base64 characters SHALL answer 404 without reaching the store. A report with no stored outline SHALL answer 404, whether it never had one or it was deleted. A store error SHALL answer 500 and be reported to Sentry.
+`GET /api/face/<report id>/mask` SHALL answer the stored outline as `image/png`, with `Cache-Control: private, no-store` and `X-Robots-Tag: noindex`. An id that is not 22 URL-safe base64 characters SHALL answer 404 without reaching the store. A report with no stored outline SHALL answer 404, whether it never had one or it was deleted. A store error SHALL answer 500 and be reported to Sentry. A download still running after 4 s SHALL be cancelled and count as a store error.
 
 #### Scenario: A stored outline
 
@@ -165,3 +170,8 @@ Whenever a photo result's crop is stored, the outline the request carried SHALL 
 
 - **WHEN** `/api/face/<id>/mask` is requested for a report stored without an outline, an unknown id or a deleted outline
 - **THEN** it answers 404
+
+#### Scenario: The outline download hangs
+
+- **WHEN** the store has not finished sending the outline after 4 s
+- **THEN** the download is cancelled, the route answers 500, and Sentry receives the timeout

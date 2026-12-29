@@ -23,12 +23,16 @@ const supabaseUpload: CropUpload = (path, bytes) =>
   supabase()
     .storage.from(BUCKET)
     .upload(path, bytes, { contentType: contentType(path), upsert: false });
-const supabaseDownload: CropDownload = (path) => supabase().storage.from(BUCKET).download(path);
+// 4 s: the report hides the face for at most that long, and drops the outline after the same time.
+const supabaseDownload: CropDownload = (path) =>
+  supabase()
+    .storage.from(BUCKET)
+    .download(path, {}, { signal: AbortSignal.timeout(4000) });
 
 /**
  * Stores a crop as `<id>.jpg`. Never throws: a failed upload, or one still running after 3 s, is
- * reported to Sentry. `upload()` takes no abort signal, so a hung upload is abandoned, not
- * cancelled; the function's own time limit ends it.
+ * reported to Sentry. `upload()` takes no abort signal, so a hung upload is abandoned after those
+ * 3 s, not cancelled; the wait ends there, not at the function's time limit.
  *
  * {@link openspec/specs/draping-preview/spec.md#requirement-a-failed-crop-upload-changes-nothing-the-person-sees}
  */

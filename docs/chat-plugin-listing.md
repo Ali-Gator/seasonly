@@ -21,6 +21,7 @@ Everything the Claude Connectors Directory and the OpenAI Platform ask for when 
   - `openWorldHint: false`: it reaches no outside system; it makes no network request and posts nothing.
 - **Input:** `veins`, `jewelry`, `sun`, `hair`, each optional, each an enum. Unknown fields and values are refused with an error that names the field and lists the allowed values.
 - **Output:** text content, plus `structuredContent` for the card.
+- **Changing it:** by both vendors' docs (read 2026-12-29), a tool change on the published listings ships with the deploy, with no resubmission. Untested for this listing.
 
 ### The card (MCP Apps)
 

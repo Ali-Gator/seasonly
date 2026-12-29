@@ -116,6 +116,43 @@ async function bodyWithin(res: Response, ms: number): Promise<string> {
   return body;
 }
 
+/** Posts a raw body, for the batches and broken JSON that `rpc` cannot send. */
+async function postRaw(body: string): Promise<Response> {
+  return POST(
+    new Request("https://seasonly.me/api/mcp", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+        "mcp-protocol-version": PROTOCOL,
+      },
+      body,
+    }),
+  );
+}
+
+/** A `tools/call` message that answers a season. */
+function seasonCall(name: string, id: number) {
+  return {
+    jsonrpc: "2.0",
+    id,
+    method: "tools/call",
+    params: { name, arguments: { veins: "green", jewelry: "gold", sun: "tan", hair: "medium" } },
+  };
+}
+
+function cancellation(requestId: number) {
+  return { jsonrpc: "2.0", method: "notifications/cancelled", params: { requestId } };
+}
+
+/** The replies of a batch, one per SSE `message` event. */
+async function batchReplies(res: Response): Promise<(RpcReply & { id?: number })[]> {
+  return (await bodyWithin(res, 1000))
+    .split("\n")
+    .filter((l) => l.startsWith("data:"))
+    .map((l) => JSON.parse(l.slice(5)) as RpcReply & { id?: number });
+}
+
 describe("/api/mcp", () => {
   /** {@link openspec/specs/chat-plugin/spec.md#scenario-listing-the-tools-without-credentials} */
   it("lists one titled tool to a client with no credentials", async () => {
@@ -142,6 +179,13 @@ describe("/api/mcp", () => {
     const tool = await theTool();
     expect(tool.title).toBeTruthy();
     expect(tool.annotations?.title).toBe(tool.title);
+  });
+
+  /** {@link openspec/specs/chat-plugin/spec.md#scenario-the-description-says-when-the-tool-applies} */
+  it("says in the description when the tool applies", async () => {
+    const { description } = await theTool();
+    expect(description).toContain("which color season");
+    expect(description).toContain("which colors suit their natural coloring");
   });
 
   /** {@link openspec/specs/chat-plugin/spec.md#scenario-no-outside-origin} */
@@ -246,5 +290,55 @@ describe("/api/mcp", () => {
     expect(messages[0]?.params).not.toHaveProperty("notifications.toolsListChanged");
     expect(messages[0]?.params).not.toHaveProperty("notifications.resourcesListChanged");
     expect(messages.at(-1)?.result?.resultType).toBe("complete");
+  });
+
+  /** {@link openspec/specs/chat-plugin/spec.md#scenario-a-batch-that-cancels-its-own-call} */
+  it.each(["call first", "cancellation first"])(
+    "answers a batch that cancels its own call, and ends: %s",
+    async (order) => {
+      const tool = await theTool();
+      const id = nextId++;
+      const batch = [seasonCall(tool.name, id), cancellation(id)];
+      if (order === "cancellation first") batch.reverse();
+
+      const replies = await batchReplies(await postRaw(JSON.stringify(batch)));
+      expect(replies.map((r) => r.id)).toEqual([id]);
+      expect(replies[0]?.result?.structuredContent).toMatchObject({ kind: "season" });
+    },
+  );
+
+  /** {@link openspec/specs/chat-plugin/spec.md#requirement-the-mcp-endpoint-is-public-and-lists-one-tool} */
+  it("answers both calls of a plain batch", async () => {
+    const tool = await theTool();
+    const ids = [nextId++, nextId++];
+    const batch = ids.map((id) => seasonCall(tool.name, id));
+
+    const replies = await batchReplies(await postRaw(JSON.stringify(batch)));
+    expect(new Set(replies.map((r) => r.id))).toEqual(new Set(ids));
+    expect(replies).toHaveLength(2);
+    for (const reply of replies) {
+      expect(reply.result?.structuredContent).toMatchObject({ kind: "season" });
+    }
+  });
+
+  /** {@link openspec/specs/chat-plugin/spec.md#requirement-the-mcp-endpoint-is-public-and-lists-one-tool} */
+  it("still answers a batched request that borrows the cancellation's name", async () => {
+    const tool = await theTool();
+    const ids = [nextId++, nextId++] as const;
+    const batch = [seasonCall(tool.name, ids[0]), { ...cancellation(999_999), id: ids[1] }];
+
+    const replies = await batchReplies(await postRaw(JSON.stringify(batch)));
+    expect(new Set(replies.map((r) => r.id))).toEqual(new Set(ids));
+  });
+
+  /** {@link openspec/specs/chat-plugin/spec.md#requirement-the-mcp-endpoint-is-public-and-lists-one-tool} */
+  it("accepts a batch of cancellations only with 202", async () => {
+    const res = await postRaw(JSON.stringify([cancellation(1), cancellation(2)]));
+    expect(res.status).toBe(202);
+  });
+
+  /** {@link openspec/specs/chat-plugin/spec.md#requirement-the-mcp-endpoint-is-public-and-lists-one-tool} */
+  it("refuses a broken JSON body with 400", async () => {
+    expect((await postRaw("[{")).status).toBe(400);
   });
 });
