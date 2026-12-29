@@ -181,6 +181,13 @@ describe("/api/mcp", () => {
     expect(tool.annotations?.title).toBe(tool.title);
   });
 
+  /** {@link openspec/specs/chat-plugin/spec.md#scenario-the-description-says-when-the-tool-applies} */
+  it("says in the description when the tool applies", async () => {
+    const { description } = await theTool();
+    expect(description).toContain("which color season");
+    expect(description).toContain("which colors suit their natural coloring");
+  });
+
   /** {@link openspec/specs/chat-plugin/spec.md#scenario-no-outside-origin} */
   it("links an MCP Apps card whose CSP allows no outside origin", async () => {
     const tool = await theTool();
