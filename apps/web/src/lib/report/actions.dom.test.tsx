@@ -158,6 +158,21 @@ describe("share events", () => {
     expect(container.querySelector("dialog")?.hasAttribute("open")).toBe(false);
     expect(events()).toEqual([["share_tapped", { place: "actions", outcome: "shared" }]]);
   });
+
+  /** {@link openspec/specs/report-page/spec.md#requirement-share-my-season-hands-over-the-share-cards} */
+  it("ignores a tap for 2 seconds after a share that never settles, then shares again", async () => {
+    const now = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
+    onTestFinished(() => now.mockRestore());
+    const { share } = openSheet();
+    await render(<ShareButton slug="soft-autumn" season="Soft Autumn" alts={ALTS} />);
+    await click(button("Share my season"));
+    now.mockReturnValue(1_001_999);
+    await click(button("Share my season"));
+    expect(share).toHaveBeenCalledOnce();
+    now.mockReturnValue(1_002_001);
+    await click(button("Share my season"));
+    expect(share).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe("palette_saved", () => {

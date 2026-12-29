@@ -12,8 +12,8 @@
 - [x] 2.6 BL-127 — the signal in `supabaseDownload`, `apps/web/src/lib/draping/crops.ts`, until 2.5 passes and `crops.test.ts` stays green unedited. In the same file, correct the `storeCrop` comment: a hung upload is abandoned after 3 s, and the function's time limit is not what ends the wait
 - [x] 2.7 BL-123 — new case in `apps/web/src/lib/palette-image/palette-image.test.ts`: every season's 30 chips carry its hexes in palette order, read from the element tree ({@link openspec/specs/palette-image/spec.md#requirement-a-palette-image-shows-all-30-colors-with-names-and-hex-codes}). Prove it can fail with a wrong hex for one run
 - [x] 2.8 BL-123 — merge "renders a 1080 × 1920 PNG for every season" and "stays under 130,000 bytes and fills every chip with exactly its hex" into one case, keeping every assertion and `{@link}`, and correct the Pure White comment (existing-test edit, approved: design.md Decision 1). Note the file's time before and after
-- [ ] 2.9 BL-124 — the second link in the comment over "shares once and sends one event on a double tap" in `apps/web/src/lib/site-content/save-palette.dom.test.tsx` (existing-test edit, approved: design.md Decision 2)
-- [ ] 2.10 BL-124 — new case in `apps/web/src/lib/report/actions.dom.test.tsx`: "Share my season" after a share that never settles ({@link openspec/specs/report-page/spec.md#requirement-share-my-season-hands-over-the-share-cards}). Prove it can fail by raising the lock in `shareGate` for one run
+- [x] 2.9 BL-124 — the second link in the comment over "shares once and sends one event on a double tap" in `apps/web/src/lib/site-content/save-palette.dom.test.tsx` (existing-test edit, approved: design.md Decision 2)
+- [x] 2.10 BL-124 — new case in `apps/web/src/lib/report/actions.dom.test.tsx`: "Share my season" after a share that never settles ({@link openspec/specs/report-page/spec.md#requirement-share-my-season-hands-over-the-share-cards}). Prove it can fail by raising the lock in `shareGate` for one run
 
 ## 3. Verify, delete, review, archive, ship
 
