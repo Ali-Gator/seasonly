@@ -28,13 +28,6 @@ fold items in.
 
 ## Site
 
-- **[BL-116] Outfit lines pick "a" or "an" by first letter** — `seasonOutfits` writes "an" before
-  any palette name starting with a vowel letter, so a future name like "Eucalyptus" or "Ube" would
-  read "an eucalyptus top". Every name in today's 36 outfits reads right. Add an exception list if
-  such a name joins an outfit.
-  _Refs:_ `apps/web/src/lib/site-content/seasons.ts` (`an`), `t23-season-page-depth` review ·
-  _Status:_ deferred — an outfit name whose letter and sound disagree
-
 - **[BL-125] A late tap can download while the share sheet is pending** — the share lock ends after
   2 seconds, so a tap after that with the sheet still pending is refused by the browser: a Save
   downloads the image, "Share my season" opens its panel behind the sheet, and each sends an extra
@@ -130,40 +123,7 @@ fold items in.
 
 ## Code quality
 
-- **[BL-02] A hung crop upload is abandoned, not cancelled** — `upload()` in
-  `@supabase/storage-js` 2.117 takes no abort signal, so after the 3 s timeout the request keeps
-  running until the function's time limit ends it. It is harmless today because the response is
-  already sent. Wire an `AbortController` through the client's `global.fetch`, or a newer
-  storage-js that takes a signal.
-  _Refs:_ `apps/web/src/lib/draping/crops.ts`, `openspec/specs/draping-preview/spec.md` ·
-  _Status:_ deferred — until Sentry shows `crop upload failed` or `outline upload failed` events
-  whose cause is `timed out after 3 s`, or storage-js adds a signal to `upload()`; 2.121.0 and
-  3.0.0-next.29 still take none (2026-12-24). Sentry last checked 2026-10-19, none in 90 days; it
-  could not be read in backlog-23 triage
-
-- **[BL-127] The face and outline downloads have no time limit** — `readCrop` and `readMask` wait on
-  storage without a limit, so a hung download keeps the report's draping section empty, and the
-  function running, until the function's own limit. `download()` takes an abort signal: end it after
-  4 s, so the section falls back to its two colors.
-  _Refs:_ `apps/web/src/lib/draping/crops.ts` (`supabaseDownload`),
-  `openspec/specs/draping-preview/spec.md` · _Status:_ open — found in backlog-24 triage, 2026-12-29
-
 ## Testing
-
-- **[BL-123] The palette image tests render every image twice** — two cases in
-  `palette-image.test.ts` each render all 12 images, about 25 s apiece, and the pre-commit hook runs
-  them on every agent commit. Render once and share the bytes. In the same edit,
-  check each chip's color in the element tree for all 12 seasons: Pure White is also the image's
-  ground, so for that chip the pixel count proves neither its color nor its fill.
-  _Refs:_ `apps/web/src/lib/palette-image/palette-image.test.ts`, `backlog-23` review · _Status:_
-  open — edits an existing test, so it needs approval
-
-- **[BL-124] The season page's double-tap test does not cite its scenario** — "shares once and sends
-  one event on a double tap" proves the site-content scenario but cites only analytics, so the
-  scenario's one citation is a unit test of the gate. Add the link.
-  _Refs:_ `apps/web/src/lib/site-content/save-palette.dom.test.tsx`,
-  `openspec/specs/site-content/spec.md#scenario-a-double-tap-on-the-save-link`, `backlog-23` review ·
-  _Status:_ open — edits an existing test, so it needs approval
 
 - **[BL-54] TikTok's in-app browser is untested against the bot check** — Instagram's passed on
   2026-10-17 (camera, analysis and report email on an iPhone, no 403). TikTok shows no tappable bio
@@ -195,18 +155,6 @@ fold items in.
   firewall access), so this is unverified, not clean. Last count: about 15 sampled Sentry traces in 14 days,
   before the listings (backlog-15 triage, 2026-10-19)
 
-- **[BL-126] A batch that cancels its own call holds `/api/mcp` open** — a JSON-RPC batch with a
-  `tools/call` and a `notifications/cancelled` for the same id is never answered, in either order, so
-  about 250 bytes hold the function open to its time limit. Drop the cancellations from a batch before
-  the handler sees it.
-  _Refs:_ `apps/web/src/app/api/mcp/route.ts`, `openspec/specs/chat-plugin/spec.md` · _Status:_ open —
-  found in backlog-24 triage, 2026-12-29, on the local production build; not seen in production
-
-- **[BL-128] The plugin's tool description does not say when the tool applies** — both directories ask
-  for it. Add one descriptive sentence; it goes live in ChatGPT and Claude on merge.
-  _Refs:_ `apps/web/src/lib/mcp/server.ts`, `openspec/specs/chat-plugin/spec.md` · _Status:_ open —
-  split from BL-34; wording approved (Oleg, 2026-12-29)
-
 - **[BL-34] Claude calls the plugin only after a per-chat "Use"** — in claude.ai, a first prompt
   makes Claude search the connector directory, offer a "Use" button and answer from its own
   knowledge; once the user clicks "Use", later prompts call `find_season_family` directly. Host
@@ -216,5 +164,5 @@ fold items in.
   _Refs:_ `openspec/specs/chat-plugin/spec.md`, `docs/chat-plugin-listing.md` · _Status:_ gated —
   a re-check in claude.ai with the listed connector, in Oleg's signed-in account: a fresh chat per
   prompt, the old custom connector removed. The listing went live on 2026-12-13; no re-check is
-  recorded since (backlog-24 triage, 2026-12-29). BL-128 adds a sentence on when the tool applies
-  first (Oleg, 2026-12-29), so a pass cannot say whether the listing or the sentence did it
+  recorded since (backlog-24 triage, 2026-12-29). backlog-24 shipped a sentence on when the tool
+  applies first (Oleg, 2026-12-29), so a pass cannot say whether the listing or the sentence did it
