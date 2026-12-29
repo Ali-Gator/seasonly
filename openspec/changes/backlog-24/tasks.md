@@ -20,7 +20,7 @@
 - [x] 3.1 `pnpm fix`, `pnpm test`, `pnpm test:eval`; only if it says `results.json is stale`, run `pnpm eval:run`, commit `evals/results.json`, re-run
 - [x] 3.2 BL-126 — on a local production build, send the batch in both orders with `curl` and see each end at once
 - [x] 3.3 Delete the shipped bullets BL-123, BL-124, BL-126, BL-127, BL-128 and the dropped BL-02, BL-116 from `docs/backlog.md`. Keep BL-34; reword its mention of BL-128 as shipped
-- [ ] 3.4 `/code-review high` in a fresh subagent; fix, log the rest as new BL items
+- [x] 3.4 `/code-review high` in a fresh subagent; fix, log the rest as new BL items
 - [x] 3.5 Update the permanent specs' non-requirement text, which archive leaves alone:
   - `chat-plugin`, Endpoint line: cancellations are dropped from a batch before the handler, and why
   - `draping-preview`, Behavior: `readCrop` and `readMask` download with a 4 s signal, and a timeout answers 500

@@ -322,6 +322,16 @@ describe("/api/mcp", () => {
   });
 
   /** {@link openspec/specs/chat-plugin/spec.md#requirement-the-mcp-endpoint-is-public-and-lists-one-tool} */
+  it("still answers a batched request that borrows the cancellation's name", async () => {
+    const tool = await theTool();
+    const ids = [nextId++, nextId++] as const;
+    const batch = [seasonCall(tool.name, ids[0]), { ...cancellation(999_999), id: ids[1] }];
+
+    const replies = await batchReplies(await postRaw(JSON.stringify(batch)));
+    expect(new Set(replies.map((r) => r.id))).toEqual(new Set(ids));
+  });
+
+  /** {@link openspec/specs/chat-plugin/spec.md#requirement-the-mcp-endpoint-is-public-and-lists-one-tool} */
   it("accepts a batch of cancellations only with 202", async () => {
     const res = await postRaw(JSON.stringify([cancellation(1), cancellation(2)]));
     expect(res.status).toBe(202);

@@ -12,7 +12,8 @@ const handler = createMcpHandler(registerSeasonly, {
  * Drops the cancellations from a batch that also holds something else. The SDK never replies to a
  * cancelled request, and its stream then waits for that reply until the function times out. The
  * endpoint is stateless, so a cancellation can only name a request sent with it, and the tool
- * answers at once: there is nothing to cancel. Any other body passes through untouched.
+ * answers at once: there is nothing to cancel. A message with an `id` is a request and keeps its
+ * reply. Any other body passes through untouched.
  *
  * {@link openspec/specs/chat-plugin/spec.md#scenario-a-batch-that-cancels-its-own-call}
  */
@@ -23,8 +24,8 @@ async function withoutCancellations(request: Request): Promise<Request> {
     .catch(() => null);
   if (!Array.isArray(body)) return request;
 
-  const kept = (body as ({ method?: unknown } | null)[]).filter(
-    (message) => message?.method !== "notifications/cancelled",
+  const kept = (body as ({ method?: unknown; id?: unknown } | null)[]).filter(
+    (message) => message?.method !== "notifications/cancelled" || "id" in message,
   );
   if (kept.length === 0 || kept.length === body.length) return request;
 
