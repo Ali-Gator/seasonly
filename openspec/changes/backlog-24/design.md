@@ -22,7 +22,7 @@ BL-02, BL-33, BL-34, BL-116, BL-123, BL-124 and BL-125 had an investigator each.
 
 ### BL-126: a batch that cancels its own call
 
-In `apps/web/src/app/api/mcp/route.ts`, a small function runs before the handler. It reads `request.clone()` as JSON. When the body is an array that holds a `notifications/cancelled` and something else, it returns a new `Request` with the same URL, method and headers, less `content-length`, and the array without the cancellations. Every other body goes through as the original request: a single message, a plain batch, a batch of cancellations only, an empty batch, and JSON that does not parse. `withErrorCapture` stays outermost.
+In `apps/web/src/app/api/mcp/route.ts`, a small function runs before the handler. It reads `request.clone()` as JSON. When the body is an array that holds a `notifications/cancelled` and something else, it returns a new `Request` with the same URL, method, abort signal and headers, less `content-length`, and the array without the cancellations. Every other body goes through as the original request: a single message, a plain batch, a batch of cancellations only, an empty batch, and JSON that does not parse. `withErrorCapture` stays outermost.
 
 **Why the stream hangs.** The SDK drops the reply to a cancelled request, as the protocol asks, and its stream then waits for a reply that never comes. Both orders hang.
 

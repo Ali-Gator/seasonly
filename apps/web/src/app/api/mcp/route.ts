@@ -34,6 +34,8 @@ async function withoutCancellations(request: Request): Promise<Request> {
     method: request.method,
     headers,
     body: JSON.stringify(kept),
+    // The SDK closes its transport when the client goes away.
+    signal: request.signal,
   });
 }
 
