@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-129**
+_Next id:_ **BL-130**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -124,6 +124,12 @@ fold items in.
 ## Code quality
 
 ## Testing
+
+- **[BL-129] A blocked commit does not name the test that failed** — `pre-commit-tests.sh` sends
+  the gates' output to stdout, and the agent sees only stderr, so it reads "Tests failed" and no
+  more. On 2026-12-29 the unit suite blocked one commit this way and passed on the next run with
+  the same files, so a flaky test may be hiding. Send the failing gate's output to stderr.
+  _Refs:_ `scripts/hooks/pre-commit-tests.sh`, `backlog-24` · _Status:_ open
 
 - **[BL-54] TikTok's in-app browser is untested against the bot check** — Instagram's passed on
   2026-10-17 (camera, analysis and report email on an iPhone, no 403). TikTok shows no tappable bio
