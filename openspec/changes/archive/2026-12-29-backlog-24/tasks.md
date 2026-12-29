@@ -24,4 +24,4 @@
 - [x] 3.5 Update the permanent specs' non-requirement text, which archive leaves alone:
   - `chat-plugin`, Endpoint line: cancellations are dropped from a batch before the handler, and why
   - `draping-preview`, Behavior: `readCrop` and `readMask` download with a 4 s signal, and a timeout answers 500
-- [ ] 3.6 Archive (`/opsx:archive` flow, no Tracker), preflight, push, PR, auto-merge with a merge commit. In the PR, name BL-02 and BL-116 as dropped, and ask the user, after the deploy, to rerun the five positive and three negative prompts of `docs/chat-plugin-listing.md` in ChatGPT and Claude, and to decide whether to tell Anthropic about the new sentence
+- [x] 3.6 Archive (`/opsx:archive` flow, no Tracker), preflight, push, PR, auto-merge with a merge commit. In the PR, name BL-02 and BL-116 as dropped, and ask the user, after the deploy, to rerun the five positive and three negative prompts of `docs/chat-plugin-listing.md` in ChatGPT and Claude, and to decide whether to tell Anthropic about the new sentence
