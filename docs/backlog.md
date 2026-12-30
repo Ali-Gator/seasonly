@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-132**
+_Next id:_ **BL-135**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -79,7 +79,8 @@ fold items in.
   (backlog-2 triage, 2026-10-13)
 
 - **[BL-50] Re-sweep the eye-white tint limit on the new measure** — `MAX_EYE_WHITE_CHROMA`
-  (C\*ab 22) was tuned on the old brightest-40% eye white; tuning `tint` false rejects are 12 of 27.
+  (C\*ab 22) was tuned on the old brightest-40% eye white; tuning `tint` false rejects are 13 of 27
+  since `backlog-25`.
   Swept in `backlog-2` triage (2026-10-13), C\*ab 20–32 in 0.1 steps, tuning set: every limit
   above 22 lowers agreement (0.5733 → 0.5700 at 22.1, 0.5567 at 22.2–22.6, 0.5527 at 22.7–23.5),
   and catch holds only to 22.7 with no copies of margin (tint false rejects 12 → 8 there). No
@@ -99,6 +100,21 @@ fold items in.
   people, 0 null. Counted on host `seasonly.me` only: Oleg's own sessions cannot be told apart, so
   38 is an upper bound (backlog-25 triage, 2026-12-30)
 
+- **[BL-132] A low-resolution close-up is told to come closer** — `MIN_FACE_WIDTH` is 120 absolute
+  pixels and `checkImage` never scales a photo up, so in an image under 240 px wide a face that
+  fills half the width, as the tip asks, still gets "Face too small". It was refused before too, as
+  "No face found". Such a photo needs wording of its own ("use the original, larger photo"), so a
+  canvas change.
+  _Refs:_ `packages/analysis/src/photo-check/index.ts`, `tips.ts`, `backlog-25` review · _Status:_ open
+
+- **[BL-133] Two overlapping people found only in parts can count as one** — `mergeParts` takes a
+  face whose center lies in a wider one for the same face, so two people whose faces overlap that
+  much, and whom the first look missed, are checked as one instead of `several-faces`. Reproduced
+  with made-up boxes, not with MediaPipe. Call two readings the same only when their boxes nearly
+  coincide (overlap over union: 0.94 for one face in two parts, 0.25 and 0.31 for the two pairs);
+  measure the limit on real readings first, since one too strict reports one person as two.
+  _Refs:_ `apps/web/src/lib/capture/faces.ts` (`mergeParts`), `backlog-25` review · _Status:_ open
+
 ## Privacy
 
 - **[BL-104] Tune the 3 s person-segmenter wait** — `outline()` gives up after a fixed 3 s. Once
@@ -112,6 +128,12 @@ fold items in.
 ## Code quality
 
 ## Testing
+
+- **[BL-134] A metrics test helper does not know `small-face`** — `photo()` in the eval's metrics
+  tests lists the problems by hand without it, so a test that passes `small-face` would record a
+  pass with that as its season, and a cast hides it from the compiler. No test does yet. Use
+  `PROBLEMS` there; it edits an existing test, so it needs approval.
+  _Refs:_ `evals/metrics.test.ts` (`photo`), `backlog-25` review · _Status:_ open
 
 - **[BL-54] TikTok's in-app browser is untested against the bot check** — Instagram's passed on
   2026-10-17 (camera, analysis and report email on an iPhone, no 403). TikTok shows no tappable bio
