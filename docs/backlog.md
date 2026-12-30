@@ -28,18 +28,6 @@ fold items in.
 
 ## Site
 
-- **[BL-125] A late tap can download while the share sheet is pending** — the share lock ends after
-  2 seconds, so a tap after that with the sheet still pending is refused by the browser: a Save
-  downloads the image, "Share my season" opens its panel behind the sheet, and each sends an extra
-  event. The design accepts it, on the belief that the open sheet covers the page; nobody has checked
-  that on a phone. If a phone takes the tap, keep the lock and ignore the browser's
-  `InvalidStateError` for a longer, bounded time: a longer lock would also block Android, where a
-  second share works.
-  _Refs:_ `apps/web/src/lib/report/share.ts` (`shareGate`), `backlog-23` review · _Status:_ deferred
-  — until the iPhone check after the backlog-23 deploy shows the page taking a tap about 3 seconds
-  after the first; no result is recorded, and the iOS Simulator is not set up on Oleg's Mac
-  (backlog-24 triage, 2026-12-29)
-
 ## Analysis
 
 - **[BL-102] Beauty filters pass the photo check** — the `filter` check flags only skin no
@@ -111,20 +99,6 @@ fold items in.
   people, 0 null. Counted on host `seasonly.me` only: Oleg's own sessions cannot be told apart, so
   38 is an upper bound (backlog-25 triage, 2026-12-30)
 
-- **[BL-130] The face detector misses faces the photo check could measure** — the detector looks at
-  the whole 1280 px frame once, so a face near the 120 px minimum is often not found and the photo
-  is refused as "No face found". With one photo of each of the 34 eval people shrunk onto a
-  960 × 1280 frame, it missed 15 faces at 120 px, 4 at 140 and 1 at 160; seven 640 px tiles found
-  every one of them. Look again in parts of the frame when the whole frame gives no face.
-  _Refs:_ `apps/web/src/lib/capture/photo.ts` (`checkImage`), `evals/extract.ts` · _Status:_ open —
-  found in backlog-25 triage, 2026-12-30
-
-- **[BL-131] A face too small to read is told "No face found"** — the photo check reports a face
-  under 120 px as `no-face`, and the retake tip never says to come closer, so a person with a
-  half-body photo sends another one like it. Tell them the face is too small.
-  _Refs:_ `packages/analysis/src/photo-check/tips.ts` (`RETAKE_TIPS`),
-  `openspec/specs/photo-check/spec.md` · _Status:_ open — found in backlog-25 triage, 2026-12-30
-
 ## Privacy
 
 - **[BL-104] Tune the 3 s person-segmenter wait** — `outline()` gives up after a fixed 3 s. Once
@@ -138,12 +112,6 @@ fold items in.
 ## Code quality
 
 ## Testing
-
-- **[BL-129] A blocked commit does not name the test that failed** — `pre-commit-tests.sh` sends
-  the gates' output to stdout, and the agent sees only stderr, so it reads "Tests failed" and no
-  more. On 2026-12-29 the unit suite blocked one commit this way and passed on the next run with
-  the same files, so a flaky test may be hiding. Send the failing gate's output to stderr.
-  _Refs:_ `scripts/hooks/pre-commit-tests.sh`, `backlog-24` · _Status:_ open
 
 - **[BL-54] TikTok's in-app browser is untested against the bot check** — Instagram's passed on
   2026-10-17 (camera, analysis and report email on an iPhone, no 403). TikTok shows no tappable bio
