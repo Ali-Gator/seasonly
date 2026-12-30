@@ -39,9 +39,12 @@ fi
 
 cd "$PROJECT_ROOT"
 
+# Each gate prints to stderr (`>&2`): on exit 2 the harness shows the agent only
+# stderr, and eslint, tsc and vitest report their failures on stdout.
+
 # Run formatter check
 echo "Checking formatting..." >&2
-if ! pnpm format:check 2>&1; then
+if ! pnpm format:check >&2; then
   echo "BLOCKED: Formatting issues found. Run 'pnpm format' to fix." >&2
   exit 2
 fi
@@ -49,7 +52,7 @@ echo "Formatting OK." >&2
 
 # Run linter
 echo "Running linter..." >&2
-if ! pnpm lint 2>&1; then
+if ! pnpm lint >&2; then
   echo "BLOCKED: Lint errors found. Fix them before committing." >&2
   exit 2
 fi
@@ -57,7 +60,7 @@ echo "Lint OK." >&2
 
 # Run type check
 echo "Running type check..." >&2
-if ! pnpm typecheck 2>&1; then
+if ! pnpm typecheck >&2; then
   echo "BLOCKED: Type errors found. Fix them before committing." >&2
   exit 2
 fi
@@ -67,7 +70,7 @@ echo "Types OK." >&2
 # always a suite. `test:unit`, not `test`: Playwright runs in e2e.yml on every push,
 # which also covers hand-typed commits this hook never sees.
 echo "Running unit tests..." >&2
-if ! pnpm test:unit 2>&1; then
+if ! pnpm test:unit >&2; then
   echo "BLOCKED: Tests failed. Fix tests before committing." >&2
   exit 2
 fi
