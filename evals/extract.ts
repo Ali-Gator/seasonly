@@ -2,7 +2,9 @@
  * The eval's browser stage: MediaPipe in headless Chromium, as the web app runs it. The page
  * imports the installed `vision_bundle.mjs`, and loads the wasm and models from the app's own
  * URLs; each photo is decoded with EXIF orientation and scaled to the app's limit, then up to two
- * faces are detected and the hair segmented. Only this page script repeats the app's browser glue.
+ * faces are detected, looked for again in parts of the photo when the whole gives none, and the
+ * hair segmented. Only this page script repeats the app's browser glue: the parts, the merge of
+ * their faces and the crop box come from the app's own functions, run in Node between its calls.
  *
  * {@link openspec/specs/analysis-eval/spec.md#requirement-each-photo-goes-through-the-web-apps-own-steps}
  */
@@ -12,7 +14,16 @@ import path from "node:path";
 
 import { type Browser, chromium, type Page } from "@playwright/test";
 
-import { cropBox, type Landmarks, landmarkBox } from "../apps/web/src/lib/capture/faces.ts";
+import {
+  type Box,
+  cropBox,
+  FACE_CERTAINTY,
+  type Landmarks,
+  landmarkBox,
+  mergeParts,
+  PART_CERTAINTY,
+  searchParts,
+} from "../apps/web/src/lib/capture/faces.ts";
 import {
   FACE_MODEL,
   HAIR_MODEL,
@@ -35,10 +46,10 @@ const BUNDLE = path.join(
   "vision_bundle.mjs",
 );
 
-// The app's loadVision (mediapipe.ts) and checkImage (photo.ts) steps, as a page script.
+// The app's loadVision (mediapipe.ts), checkImage and searchFaces (photo.ts) steps, as a page script.
 const PAGE = `<!doctype html><meta charset="utf-8"><script type="module">
 import { FaceLandmarker, FilesetResolver, ImageSegmenter } from "/vision_bundle.mjs";
-const { WASM, FACE_MODEL, HAIR_MODEL, MAX_SIDE } = ${JSON.stringify({ WASM, FACE_MODEL, HAIR_MODEL, MAX_SIDE })};
+const { WASM, FACE_MODEL, HAIR_MODEL, MAX_SIDE, FACE_CERTAINTY, PART_CERTAINTY } = ${JSON.stringify({ WASM, FACE_MODEL, HAIR_MODEL, MAX_SIDE, FACE_CERTAINTY, PART_CERTAINTY })};
 const fileset = await FilesetResolver.forVisionTasks(WASM);
 const [landmarker, segmenter] = await Promise.all([
   FaceLandmarker.createFromOptions(fileset, {
@@ -59,28 +70,47 @@ const base64 = (bytes) => new Promise((resolve, reject) => {
   reader.onerror = () => reject(reader.error);
   reader.readAsDataURL(new Blob([bytes]));
 });
-let canvas;
-window.extract = async (url) => {
+const canvasOf = (width, height) => {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  return { canvas, context: canvas.getContext("2d", { willReadFrequently: true }) };
+};
+const look = (canvas) => landmarker.detect(canvas).faceLandmarks.map((f) => f.map(({ x, y }) => ({ x, y })));
+let canvas, context;
+window.detect = async (url) => {
   const bitmap = await createImageBitmap(await (await fetch(url)).blob());
   const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
   const width = Math.round(bitmap.width * scale);
   const height = Math.round(bitmap.height * scale);
-  canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const context = canvas.getContext("2d", { willReadFrequently: true });
+  ({ canvas, context } = canvasOf(width, height));
   context.drawImage(bitmap, 0, 0, width, height);
   bitmap.close();
-  const faces = landmarker.detect(canvas).faceLandmarks.map((f) => f.map(({ x, y }) => ({ x, y })));
+  return { width, height, faces: look(canvas) };
+};
+// No await, as in the app: without baseOptions, setOptions applies before it returns.
+window.search = (parts) => {
+  try {
+    void landmarker.setOptions({ minFaceDetectionConfidence: PART_CERTAINTY });
+    return parts.map((part) => {
+      const { canvas: cut, context } = canvasOf(part.width, part.height);
+      context.drawImage(canvas, -part.x, -part.y);
+      return { part, faces: look(cut) };
+    });
+  } finally {
+    void landmarker.setOptions({ minFaceDetectionConfidence: FACE_CERTAINTY });
+  }
+};
+window.segment = async (hasFace) => {
+  const { width, height } = canvas;
   let hairMask = null;
-  if (faces.length) {
+  if (hasFace) {
     const segmented = segmenter.segment(canvas);
     const mask = segmented.categoryMask;
     if (mask?.width === width && mask.height === height) hairMask = await base64(mask.getAsUint8Array().slice());
     segmented.close();
   }
-  const pixels = await base64(context.getImageData(0, 0, width, height).data);
-  return { width, height, faces, pixels, hairMask };
+  return { hairMask, pixels: await base64(context.getImageData(0, 0, width, height).data) };
 };
 window.crop = async (box) => {
   const out = document.createElement("canvas");
@@ -94,22 +124,29 @@ window.ready = true;
 </script>`;
 
 /**
- * Names this extractor in the cache key: the MediaPipe version, then a hash of this file and the
- * app's scaling and model constants, so a change to any of them re-extracts every photo.
+ * Names this extractor in the cache key: the MediaPipe version, then a hash of this file, the app's
+ * faces.ts and its scaling and model constants, so a change to any of them re-extracts every photo.
+ * All of faces.ts, because the cache holds the faces its rules for searching in parts gave.
+ *
+ * {@link openspec/specs/analysis-eval/spec.md#scenario-the-rules-for-searching-in-parts-change}
  */
 export const EXTRACTOR_VERSION = `${MEDIAPIPE_VERSION}-${sha256(
   new TextEncoder().encode(
     fs.readFileSync(import.meta.filename, "utf8") +
+      fs.readFileSync(
+        path.join(import.meta.dirname, "../apps/web/src/lib/capture/faces.ts"),
+        "utf8",
+      ) +
       JSON.stringify({ WASM, FACE_MODEL, HAIR_MODEL, MAX_SIDE }),
   ),
 ).slice(0, 12)}`;
 
-interface PageExtraction {
-  width: number;
-  height: number;
-  faces: Landmarks[];
-  pixels: string;
-  hairMask: string | null;
+/** What the page script puts on `window`. */
+interface PageSteps {
+  detect(url: string): Promise<{ width: number; height: number; faces: Landmarks[] }>;
+  search(parts: Box[]): { part: Box; faces: Landmarks[] }[];
+  segment(hasFace: boolean): Promise<{ pixels: string; hairMask: string | null }>;
+  crop(box: ReturnType<typeof cropBox>): Promise<string>;
 }
 
 async function openPage(browser: Browser): Promise<Page> {
@@ -137,28 +174,35 @@ export function createExtractor(): { extract: Extractor; close: () => Promise<vo
   const extract: Extractor = async (file) => {
     page ??= chromium.launch().then((b) => openPage((browser = b)));
     const p = await page;
-    const raw = await p.evaluate(
-      (url) =>
-        (window as unknown as { extract: (u: string) => Promise<PageExtraction> }).extract(url),
+    const first = await p.evaluate(
+      (url) => (window as unknown as PageSteps).detect(url),
       `${ORIGIN}/photo?path=${encodeURIComponent(file)}`,
     );
+    const { width, height } = first;
+    let { faces } = first;
+    const parts = faces.length ? [] : searchParts(width, height);
+    if (parts.length) {
+      const found = await p.evaluate((b) => (window as unknown as PageSteps).search(b), parts);
+      faces = mergeParts(found, width, height);
+    }
+    const raw = await p.evaluate(
+      (hasFace) => (window as unknown as PageSteps).segment(hasFace),
+      faces.length > 0,
+    );
     const extraction: Extraction = {
-      width: raw.width,
-      height: raw.height,
-      faces: raw.faces,
+      width,
+      height,
+      faces,
       pixels: new Uint8ClampedArray(Buffer.from(raw.pixels, "base64")),
       hairMask: raw.hairMask === null ? null : new Uint8Array(Buffer.from(raw.hairMask, "base64")),
     };
     // The largest face, as pickFace chooses it, cropped as checkImage crops it.
-    const largest = [...raw.faces]
-      .map((lm) => landmarkBox(lm, raw.width, raw.height))
+    const largest = faces
+      .map((lm) => landmarkBox(lm, width, height))
       .sort((a, b) => b.width - a.width)[0];
     if (!largest) return { ...extraction, crop: null };
-    const box = cropBox(largest, raw.width, raw.height);
-    const crop = await p.evaluate(
-      (b) => (window as unknown as { crop: (box: unknown) => Promise<string> }).crop(b),
-      box,
-    );
+    const box = cropBox(largest, width, height);
+    const crop = await p.evaluate((b) => (window as unknown as PageSteps).crop(b), box);
     return { ...extraction, crop: new Uint8Array(Buffer.from(crop, "base64")) };
   };
   return { extract, close: async () => void (await browser?.close()) };
