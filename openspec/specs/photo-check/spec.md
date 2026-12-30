@@ -55,9 +55,9 @@ The first problem found is returned with the measurements gathered so far. The e
 
 ## Requirements
 
-### Requirement: The check reports at most one of four problems
+### Requirement: The check reports at most one problem
 
-The photo check SHALL take the same RGBA pixel buffer, width and height as color sampling, plus the landmarks of one face, or none when no face was detected. It SHALL return either no problem or exactly one of `no-face`, `dark`, `tint` and `filter`. The four SHALL be checked in that order, and the first that applies SHALL be the one reported. Every result SHALL also carry the measurements it was judged by: the face width in pixels, the eye-white color and the skin color, each absent when it could not be measured.
+The photo check SHALL take the same RGBA pixel buffer, width and height as color sampling, plus the landmarks of one face, or none when no face was detected. It SHALL return either no problem or exactly one of `no-face`, `small-face`, `dark`, `tint` and `filter`. The five SHALL be checked in that order, and the first that applies SHALL be the one reported. Every result SHALL also carry the measurements it was judged by: the face width in pixels, the eye-white color and the skin color, each absent when it could not be measured.
 
 #### Scenario: A good photo
 
@@ -69,9 +69,9 @@ The photo check SHALL take the same RGBA pixel buffer, width and height as color
 - **WHEN** a photo is both too dark and tinted
 - **THEN** only `dark` is reported
 
-### Requirement: A missing, small or cut-off face is reported as no face
+### Requirement: A missing, cut-off or small face is turned back
 
-The check SHALL report `no-face` when no landmarks are given, when the face is narrower than the minimum face width, or when any landmark falls outside the image.
+The check SHALL report `no-face` when no landmarks are given or when any landmark falls outside the image. It SHALL report `small-face` when the whole face is inside the image and narrower than the minimum face width. A face that is both cut off and too small SHALL be reported as `no-face`, since coming closer would cut off more of it.
 
 #### Scenario: No face detected
 
@@ -81,11 +81,16 @@ The check SHALL report `no-face` when no landmarks are given, when the face is n
 #### Scenario: A face too small
 
 - **WHEN** the face is narrower than the minimum face width
-- **THEN** `no-face` is reported
+- **THEN** `small-face` is reported, with the face width
 
 #### Scenario: A face partly out of frame
 
 - **WHEN** some landmarks fall outside the image
+- **THEN** `no-face` is reported
+
+#### Scenario: A small face partly out of frame
+
+- **WHEN** a face is narrower than the minimum face width and some of its landmarks fall outside the image
 - **THEN** `no-face` is reported
 
 ### Requirement: A photo that passes can be sampled
@@ -200,7 +205,7 @@ The check SHALL report `filter` when the skin color is near-gray, more saturated
 
 ### Requirement: Each problem has its own retake tip
 
-Each of the four problems SHALL have its own retake tip, and so SHALL `several-faces`. The check never reports `several-faces`: the web flow detects it from the face count, and the vision call can report it too. A tip has a title, a message saying what is wrong, a tip saying how to retake, and an icon name. All five SHALL be distinct. Each of the four SHALL equal the copy of its screen on the approved MVP canvas (`BadNoFace`, `BadDark`, `BadTint`, `BadFilter`). The several-faces tip SHALL equal the copy approved for it on the canvas.
+Each of the five problems SHALL have its own retake tip, and so SHALL `several-faces`. The check never reports `several-faces`: the web flow detects it from the face count, and the vision call can report it too. A tip has a title, a message saying what is wrong, a tip saying how to retake, and an icon name. All six SHALL be distinct. Each of the five SHALL equal the copy of its screen on the approved MVP canvas (`BadNoFace`, `BadSmallFace`, `BadDark`, `BadTint`, `BadFilter`). The several-faces tip SHALL equal the copy approved for it on the canvas.
 
 #### Scenario: Four bad photos, four tips
 
@@ -215,7 +220,12 @@ Each of the four problems SHALL have its own retake tip, and so SHALL `several-f
 #### Scenario: Several faces has its own tip
 
 - **WHEN** the several-faces tip is read
-- **THEN** it differs from the other four and equals its approved canvas copy
+- **THEN** it differs from the other five and equals its approved canvas copy
+
+#### Scenario: The small-face tip says to come closer
+
+- **WHEN** the small-face tip is read
+- **THEN** its title is "Face too small" and its tip starts with "Come closer"
 
 ### Requirement: Malformed input is refused
 

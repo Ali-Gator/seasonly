@@ -25,9 +25,9 @@ Tasks 2.8 to 2.11 go to one subagent and land in one commit, the rename included
 - [x] 3.2 `pnpm test:eval`; when it says `results.json is stale`, run `pnpm eval:run` (free; it extracts all 180 photos again), commit `evals/results.json`, re-run. Check the outcome against design.md: p05/4, p18/3 and p19/3 as in the table, p31/5 still `no-face`, p14/6 `small-face`, the four ratcheted metrics unchanged. A ratchet that got worse stops the batch: `baseline.json` is not lowered
 - [x] 3.3 In the local app, upload a photo with one small face on a 960 × 1280 frame, about 130 px wide, and one about 100 px wide: the first goes on to the quiz or to a light check, the second shows "Face too small" as on board 04g
 - [x] 3.4 Delete the shipped bullets BL-129, BL-130, BL-131 and the dropped BL-125 from `docs/backlog.md`
-- [ ] 3.5 `/code-review high` in a fresh subagent; fix, log the rest as new BL items
+- [x] 3.5 `/code-review high` in a fresh subagent; fix, log the rest as new BL items
 - [x] 3.6 Update the permanent specs' non-requirement text, which archive leaves alone:
   - `photo-check`: Purpose, the `PhotoProblem` type, Behavior step 3
   - `capture-flow`: Behavior, the search in parts with its size and certainty and why; the edge case on a face narrower than the minimum
   - `analysis-eval`: Behavior, the extraction step and what the cache key holds
-- [ ] 3.7 Archive (`/opsx:archive` flow, no Tracker), preflight, push, PR, auto-merge with a merge commit. In the PR, name BL-125 as dropped, name the holdout's move, and ask the user to try one half-body photo on an iPhone after the deploy
+- [x] 3.7 Archive (`/opsx:archive` flow, no Tracker), preflight, push, PR, auto-merge with a merge commit. In the PR, name BL-125 as dropped, name the holdout's move, and ask the user to try one half-body photo on an iPhone after the deploy

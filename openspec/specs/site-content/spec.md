@@ -173,7 +173,9 @@ The name SHALL be the photo's caption: the photo and its name sit in one `figure
 
 ### Requirement: How it works describes the real checks
 
-`/how-it-works` SHALL list every reason a photo is turned back, each under the title of its retake tip: "Too dark", "Tinted light", "Filter detected", "No face found" and "More than one face". The page SHALL say what happens when the photo and the quiz disagree, using the shared agreement copy: the photo counts for more. It SHALL NOT promise a correct result. The page SHALL link to `/sample-report`, `/privacy` and `/color-analysis-gpt-alternative`.
+`/how-it-works` SHALL list every reason a photo is turned back, each under the title of its retake tip: "Too dark", "Tinted light", "Filter detected", "No face found", "Face too small" and "More than one face". The page SHALL say what happens when the photo and the quiz disagree, using the shared agreement copy: the photo counts for more. It SHALL NOT promise a correct result. The page SHALL link to `/sample-report`, `/privacy` and `/color-analysis-gpt-alternative`.
+
+The FAQ answer to "Why was my photo rejected?" SHALL name each of those reasons, in the words of canvas board HowItWorks: "The photo check found something that would throw off your result: too little light, tinted light, a filter, no face in the frame, a face too small to read, or more than one face. You get one tip to fix it, then retake."
 
 Where the page says when the face crop is uploaded, it SHALL say: after the photo passes the check and the quiz is finished. It SHALL NOT mention an agreement step, since the flow has none.
 
@@ -183,6 +185,11 @@ The FAQ answer to "What happens to my photo?" SHALL be, in the words of canvas v
 
 - **WHEN** `/how-it-works` is rendered
 - **THEN** it names "Too dark", "Tinted light", "Filter detected", "No face found" and "More than one face"
+
+#### Scenario: A face too small is a rejection too
+
+- **WHEN** `/how-it-works` is rendered
+- **THEN** it also names "Face too small", and the answer to "Why was my photo rejected?" lists "a face too small to read"
 
 #### Scenario: Photo and quiz disagree
 
