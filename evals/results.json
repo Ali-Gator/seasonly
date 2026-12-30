@@ -1,30 +1,44 @@
 {
-  "inputsHash": "2cb713df22cb59a327994b94e8a4c780d0410b56fcdf5f82f4fb0aa4a8163696",
+  "inputsHash": "dbe603ff5e747ce35981308edf87d260b2cdd11fabadd202b0a8e8bc3a8a951e",
   "mediapipe": "1.0.1",
-  "counts": { "photos": 180, "people": 34, "variants": 348 },
+  "counts": { "photos": 180, "people": 34, "variants": 351 },
   "metrics": {
     "agreement": 0.5733,
     "familyAgreement": 0.7407,
     "accuracy": 0.1765,
     "familyAccuracy": 0.3193,
     "falseRejectRate": 0.2269,
-    "falseRejects": { "no-face": 1, "dark": 4, "tint": 12, "filter": 9, "several-faces": 1 },
+    "falseRejects": {
+      "no-face": 0,
+      "small-face": 0,
+      "dark": 4,
+      "tint": 13,
+      "filter": 9,
+      "several-faces": 1
+    },
     "expectedProblemRate": 0.5652,
     "catchRate": 0.9167,
     "passRate": 0.6761,
     "traitSpread": { "temperature": 0.3297, "value": 0.2303, "clarity": 0.1883 }
   },
   "holdout": {
-    "agreement": 0.55,
-    "familyAgreement": 0.6333,
+    "agreement": 0.5396,
+    "familyAgreement": 0.6125,
     "accuracy": 0.0588,
     "familyAccuracy": 0.2353,
-    "falseRejectRate": 0.2941,
-    "falseRejects": { "no-face": 1, "dark": 3, "tint": 3, "filter": 3, "several-faces": 0 },
+    "falseRejectRate": 0.2647,
+    "falseRejects": {
+      "no-face": 0,
+      "small-face": 0,
+      "dark": 3,
+      "tint": 3,
+      "filter": 3,
+      "several-faces": 0
+    },
     "expectedProblemRate": 1,
-    "catchRate": 0.8611,
-    "passRate": 0.6316,
-    "traitSpread": { "temperature": 0.204, "value": 0.2307, "clarity": 0.1144 }
+    "catchRate": 0.8667,
+    "passRate": 0.6579,
+    "traitSpread": { "temperature": 0.2023, "value": 0.2271, "clarity": 0.1215 }
   },
   "people": [
     {
@@ -273,7 +287,7 @@
           "file": "p05/4-indoor-mixed.jpg",
           "light": "indoor-mixed",
           "expect": "several-faces",
-          "problem": "no-face",
+          "problem": "tint",
           "season": null
         }
       ]
@@ -743,7 +757,7 @@
           "file": "p14/6-stage-warm.jpg",
           "light": "stage-warm",
           "expect": "several-faces",
-          "problem": "no-face",
+          "problem": "small-face",
           "season": null
         }
       ]
@@ -913,8 +927,8 @@
       "holdout": true,
       "measured": true,
       "season": "true-autumn",
-      "agreement": 0.3333,
-      "familyAgreement": 0.6667,
+      "agreement": 0.25,
+      "familyAgreement": 0.5,
       "photos": [
         {
           "file": "p18/1-panel-white.jpg",
@@ -934,8 +948,8 @@
           "file": "p18/3-red-carpet.jpg",
           "light": "red-carpet",
           "expect": "pass",
-          "problem": "no-face",
-          "season": null
+          "problem": null,
+          "season": "deep-autumn"
         },
         {
           "file": "p18/4-yellow-backdrop.jpg",
@@ -973,7 +987,7 @@
           "file": "p19/3-daylight.jpg",
           "light": "daylight",
           "expect": "pass",
-          "problem": "no-face",
+          "problem": "tint",
           "season": null
         }
       ]
