@@ -1,7 +1,8 @@
 import { MIN_FACE_WIDTH } from "@seasonly/analysis";
 
 /**
- * Face geometry for the on-device check: which face to check, and the crop that is uploaded.
+ * Face geometry for the on-device check: which face to check, where to look again when the first
+ * look finds none, and the crop that is uploaded.
  *
  * @see openspec/specs/capture-flow/spec.md
  */
@@ -40,6 +41,88 @@ export function pickFace(
     .sort((a, b) => b.w - a.w);
   if ((ranked[1]?.w ?? 0) >= MIN_FACE_WIDTH) return { severalFaces: true, landmarks: null };
   return { severalFaces: false, landmarks: ranked[0]?.landmarks ?? null };
+}
+
+/** The landmarker's certainty for the first look: MediaPipe's default, restored after a search. */
+export const FACE_CERTAINTY = 0.5;
+/**
+ * Its certainty for the search in parts. Measured (backlog-25): at 0.5 it took three hands for a
+ * face, at 0.7 none, and 47 of 47 faces the first look had missed were still found.
+ */
+export const PART_CERTAINTY = 0.7;
+/**
+ * Pixels. The longer side of a part, and of the largest frame the first look needs no help with:
+ * in 600 × 800 it found a 122 px face every time (backlog-25).
+ */
+const PART_SIDE = 800;
+
+/** Where the parts start along a side: at both its ends, or once when one part spans it. */
+const starts = (length: number) => (length > PART_SIDE ? [0, length - PART_SIDE] : [0]);
+
+/**
+ * The parts to look in when the first look at the frame finds no face; none for a frame small
+ * enough for that look to be trusted. Two a side cover a frame of up to 1280 px and overlap by at
+ * least 320 px, so a face up to about 230 px wide lies whole in one.
+ *
+ * {@link openspec/specs/capture-flow/spec.md#requirement-a-photo-with-no-face-at-first-look-is-searched-in-parts}
+ */
+export function searchParts(width: number, height: number): Box[] {
+  if (Math.max(width, height) <= PART_SIDE) return [];
+  return starts(height).flatMap((y) =>
+    starts(width).map((x) => ({
+      x,
+      y,
+      width: Math.min(width, PART_SIDE),
+      height: Math.min(height, PART_SIDE),
+    })),
+  );
+}
+
+/**
+ * The faces found in the parts, each part's landmarks relative to it, as faces of the frame: the
+ * two widest, widest first. A face cut by a part's edge inside the frame is left out, since a
+ * neighboring part holds it whole; one past the frame's own edge stays, for the core to refuse.
+ * A face whose center lies in a wider one is that face again.
+ *
+ * {@link openspec/specs/capture-flow/spec.md#requirement-a-face-found-in-parts-is-a-face-of-the-whole-photo}
+ */
+export function mergeParts(
+  found: readonly { part: Box; faces: readonly Landmarks[] }[],
+  width: number,
+  height: number,
+): Landmarks[] {
+  const ranked = found
+    .flatMap(({ part, faces }) =>
+      faces
+        .filter(
+          (landmarks) =>
+            !landmarks.some(
+              (p) =>
+                (p.x < 0 && part.x > 0) ||
+                (p.y < 0 && part.y > 0) ||
+                (p.x > 1 && part.x + part.width < width) ||
+                (p.y > 1 && part.y + part.height < height),
+            ),
+        )
+        .map((landmarks) =>
+          landmarks.map((p) => ({
+            x: (part.x + p.x * part.width) / width,
+            y: (part.y + p.y * part.height) / height,
+          })),
+        ),
+    )
+    .map((landmarks) => ({ landmarks, box: landmarkBox(landmarks, width, height) }))
+    .sort((a, b) => b.box.width - a.box.width);
+  const kept: typeof ranked = [];
+  for (const face of ranked) {
+    const x = face.box.x + face.box.width / 2;
+    const y = face.box.y + face.box.height / 2;
+    const again = kept.some(
+      ({ box }) => x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height,
+    );
+    if (!again) kept.push(face);
+  }
+  return kept.slice(0, 2).map(({ landmarks }) => landmarks);
 }
 
 const MARGIN = 0.3;
