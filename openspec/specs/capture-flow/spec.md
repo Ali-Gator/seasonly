@@ -40,6 +40,14 @@ function pickFace(
   width: number,
   height: number,
 ): { severalFaces: boolean; landmarks: Landmarks | null };
+const FACE_CERTAINTY = 0.5; // the first look
+const PART_CERTAINTY = 0.7; // the search in parts
+function searchParts(width: number, height: number): Box[]; // none when the longer side is ≤ 800 px
+function mergeParts(
+  found: readonly { part: Box; faces: readonly Landmarks[] }[],
+  width: number,
+  height: number,
+): Landmarks[]; // faces of the whole photo, the two widest
 function cropBox(
   face: Box,
   width: number,
@@ -64,6 +72,9 @@ function photoCheckedProps(o: {
 - `Flow` (`flow.tsx`) is the only client component with state. It maps the reducer's trail onto browser history: one `pushState({ depth })` per trail entry, numbered from the entry it mounted on. A popstate below the shown depth dispatches `back` once per level; Forward is undone with `history.go`; an entry below the mount's base belongs to an earlier visit, so Back onto it leaves the flow. With no page before that entry the browser stays, and the flow re-bases on the guide.
 - The check and the analysis replace their spinner with the outcome, so Back never lands on a spinner. Each check carries an id; a result whose id is not the shown `checking` step is dropped and not reported.
 - The camera frame is taken before `checking` unmounts the camera. The photo is checked at ≤ 1280 px on its longer side; the crop is the face box plus 30 % per side, ≤ 512 px, JPEG 0.85.
+- MediaPipe scales the whole frame to a small fixed size, so it misses faces the core could measure. When the first look finds none and the longer side is over 800 px, `checkImage` looks again in 800 × 800 parts pinned to the frame's edges: four, or two when the short side is at most 800 px. They overlap by at least 320 px, so a face up to about 230 px wide lies whole in one. Measured 2026-12-30 on 34 people, 204 frames per width: 65 faces of 122 px were missed at first look and 5 after the parts; at 130 px, 37 and none.
+- The parts are searched at a detection confidence of 0.7, not the default 0.5, which took three hands for a face; 0.7 took none and still found 47 of 47 missed faces. The landmarker is shared, so `setOptions` sets 0.7 and a `finally` restores 0.5 with no `await` between: without `baseOptions` it applies before it returns.
+- `mergeParts` maps the parts' faces to the frame, drops one that crosses a part's edge inside the frame (one that crosses the frame's own edge stays, for the core to refuse), drops one whose center lies in a wider kept one, and keeps the two widest. It knows nothing of the minimum width, which `pickFace` and the core judge.
 - MediaPipe's wasm comes from jsDelivr at the exact installed `@mediapipe/tasks-vision` version, the models from Google's versioned paths; both start loading on the guide. The person segmenter (0.25 MB) starts once the other two have loaded, since MediaPipe's loaders share one global.
 - After a pass, `checkImage` waits at most 3 s for the person segmenter and runs it on the crop canvas. The outline is black with alpha `round(confidence × 255)`, the crop's size, encoded `toBlob("image/png")`. It is dropped (`mask: null`) when the segmenter is late (`late`) or fails (`failed`), when the mask is missing or of another size (`mismatch`), or when the mean confidence over the crop's middle third is below 0.5 (`missed`), so it never empties the oval; `photo_checked` carries the outcome, and on `made` the time. The 3 s wait stays fixed until those outcomes show how often it is late (BL-104). Measured 2026-10-15 on a real selfie: 13.6 KB.
 - A check that throws (an undecodable file, models that failed to load) shows the no-face retake and goes to Sentry.
@@ -77,6 +88,7 @@ function photoCheckedProps(o: {
 ## Edge Cases
 
 - Eyes closed, no face, or a face narrower than the core's minimum: the core decides; the flow only shows the tip.
+- A face under about 80 px wide in a 1280 px photo is not found even in parts, so it still gets "No face found" and not "Face too small".
 - A blurred person behind, narrower than the core's minimum face width, is ignored rather than `several-faces`.
 - A camera already blocked for the site still shows "Take a selfie" on the guide; the capture step then offers upload with the blocked caption.
 - A reload starts again at the guide; answers and photo are not kept across visits.
@@ -172,6 +184,11 @@ A checked photo's type SHALL carry its traits and its face crop exactly when it 
 - **WHEN** a photo with no face is uploaded
 - **THEN** the retake screen shows "No face found" and the no-face retake tip, and no request leaves the browser
 
+#### Scenario: A photo taken from too far away
+
+- **WHEN** the only face the check finds in a photo is narrower than the core's minimum face width
+- **THEN** the retake screen shows "Face too small" and the tip to come closer
+
 #### Scenario: A good photo
 
 - **WHEN** a well-lit single-face photo is uploaded
@@ -189,7 +206,7 @@ A checked photo's type SHALL carry its traits and its face crop exactly when it 
 
 ### Requirement: Two measurable faces ask for a retake
 
-When the photo holds two faces that are each at least the core's minimum face width, the check SHALL report `several-faces` and show its retake tip. When the second face is narrower, the photo SHALL be checked as the larger face alone. At most two faces SHALL be looked for.
+When the photo holds two faces that are each at least the core's minimum face width, the check SHALL report `several-faces` and show its retake tip. When the second face is narrower, the photo SHALL be checked as the larger face alone. At most two faces SHALL be reported for a photo, the two widest when its parts were searched.
 
 The threshold is measured on the labeled eval set (`analysis-eval`, 2026-10-09): 1 of 72 usable photos is rejected as `several-faces`, and 10 of 16 photos with a second face of about the subject's size get `several-faces` (1 passes; the rest get another problem first). A narrower width would only reject more, so it stays.
 
@@ -410,3 +427,53 @@ When the flow moves to a new step, focus SHALL move to that step's main heading,
 
 - **WHEN** `/analyze?veins=green` opens, so the flow drops the parameter and keeps no answer
 - **THEN** the router sync has run by the end of the microtasks of the task that dropped it, before a link tap handled in a later task can start a navigation
+
+### Requirement: A photo with no face at first look is searched in parts
+
+When the whole photo gives no face and is large enough for a measurable face to be missed, the check SHALL look again in overlapping parts of it before it reports that there is no face. The parts SHALL cover the whole photo, and SHALL overlap enough that a face the first look can miss lies whole in at least one of them. When the first look finds a face, the parts SHALL NOT be searched.
+
+The search in parts SHALL ask for more certainty than the first look, so that a hand or a bare shoulder is not taken for a face.
+
+#### Scenario: A small face in a large photo
+
+- **WHEN** the first look at a 960 × 1280 photo finds nothing, and one part holds a face 130 px wide
+- **THEN** the photo is checked with that face, at its place in the whole photo
+
+#### Scenario: A face at first look
+
+- **WHEN** the first look finds a face
+- **THEN** no part is searched
+
+#### Scenario: No face in any part
+
+- **WHEN** neither the first look nor any part finds a face
+- **THEN** the check reports `no-face` with a face count of 0
+
+#### Scenario: A photo too small to search
+
+- **WHEN** a 600 × 800 photo gives no face at first look
+- **THEN** no part is searched, and the check reports `no-face`
+
+### Requirement: A face found in parts is a face of the whole photo
+
+A face found in parts SHALL be treated as one found at first look: placed at its position in the whole photo, checked, counted and cropped the same way. One face found in two parts SHALL count once. A face cut by the edge of a part, and not by the edge of the photo, SHALL be left out, since a neighboring part holds it whole.
+
+#### Scenario: One face in two parts
+
+- **WHEN** two overlapping parts both hold the same face
+- **THEN** the face count is 1
+
+#### Scenario: Two people found only in parts
+
+- **WHEN** the first look finds nothing, and the parts hold two different faces, each 130 px wide
+- **THEN** the check reports `several-faces`
+
+#### Scenario: A face cut by the edge of a part
+
+- **WHEN** a part's edge inside the photo cuts a face, and a neighboring part holds it whole
+- **THEN** only the whole one is used
+
+#### Scenario: A face cut by the edge of the photo
+
+- **WHEN** a face found in a part runs past the edge of the photo
+- **THEN** it is kept, and the check reports `no-face`

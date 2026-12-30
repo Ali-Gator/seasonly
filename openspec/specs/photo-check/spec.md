@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Decides, inside the analysis core, whether a selfie is usable for color analysis before it is sampled. It names the one problem to fix (no face, too dark, tinted light, or a filter) and gives the retake tip for it, so a bad photo gets a retake instead of a wrong season.
+Decides, inside the analysis core, whether a selfie is usable for color analysis before it is sampled. It names the one problem to fix (no face, a face too small, too dark, tinted light, or a filter) and gives the retake tip for it, so a bad photo gets a retake instead of a wrong season.
 
 ## Public Interface
 
 ```typescript
 // packages/analysis/src/photo-check/, re-exported from @seasonly/analysis
-export type PhotoProblem = "no-face" | "dark" | "tint" | "filter";
+export type PhotoProblem = "no-face" | "small-face" | "dark" | "tint" | "filter";
 export interface PhotoMeasures {
   faceWidth: number | null; // pixels, landmark bounding box
   eyeWhite: Lab | null; // null when unmeasurable
@@ -29,7 +29,7 @@ export interface RetakeTip {
   tip: string; // how to retake
   icon: "info" | "sun" | "camera";
 }
-export const RETAKE_TIPS: Record<PhotoProblem, RetakeTip>;
+export const RETAKE_TIPS: Record<RetakeReason, RetakeTip>; // RetakeReason: PhotoProblem | "several-faces"
 ```
 
 ## Behavior
@@ -38,11 +38,11 @@ The check runs before sampling, on the same input. In order:
 
 1. No landmarks: the refusals that need none (width, height, buffer and hair-mask length, with sampling's messages), then `no-face` with every measurement null.
 2. `samplePhoto` validates the input and gives the skin color and the traits a pass returns.
-3. `no-face` when a landmark is outside the image or not a number, the landmark bounding box is narrower than `MIN_FACE_WIDTH`, or sampling gives no traits.
+3. `no-face` when a landmark is outside the image or not a number; then `small-face` when the landmark bounding box is narrower than `MIN_FACE_WIDTH`; then `no-face` when sampling gives no traits, which no face this wide does.
 4. The eye white, as sampling reports it (`Sample.eyeWhite`): the pixels inside both eye openings (MediaPipe's `FACEMESH_RIGHT_EYE` and `FACEMESH_LEFT_EYE`, cited in `sampling/regions.ts`), with 478 landmarks the pixels inside each iris circle left out (center landmark 468 / 473, radius the mean distance to its four ring landmarks), the brightest 30% of the rest by L*, then sampling's robust center. Fewer than `MIN_REGION_PIXELS` opening pixels left after the irises leaves it null and skips the next two checks. `dark` when its L* is below 24, then `tint` when its C*ab is above 22.
 5. `filter` when skin C*ab is below 2 or above 45, or, from C*ab 6 up, its hue is outside −10° to 100°.
 
-The first problem found is returned with the measurements gathered so far. The eye-white L* and C*ab limits and the hue floor are measured on the labeled eval set (`analysis-eval`, 2026-10-09): the fewest false rejects that keep agreement, label accuracy and the variant catch rate at the untuned level or better, a false-reject rate of 0.18 on 72 usable photos, down from 0.24. The eye-white measure and its L* cut-off were retuned in `backlog-1` (2026-10-13), because the old brightest 40% of the whole opening was mostly lids, lashes and iris and so followed skin depth: with the irises left out, the brightest 30% and a cut-off of L* 24, the tuning set's `dark` false rejects fell from 14 to 4 (deep skin 6 of 24 usable photos to none) and its catch rate rose from 0.8812 to 0.9167, with agreement, label accuracy and the false-reject rate all better. The tuning set's `tint` false rejects rose from 8 to 12 on the new measure; the C*ab limit was re-swept on it in `backlog-2` triage (C*ab 20–32), no limit kept all four ratchets, so 22 stays (BL-50). The skin chroma range is set against the Monk Skin Tone scale (C*ab 3.8 to 27.9, hue 49° to 89°) and was left as it was. `RETAKE_TIPS` holds the copy of the approved canvas screens `BadNoFace`, `BadDark`, `BadTint` and `BadFilter`; the shared heading and buttons belong to the web flow.
+The first problem found is returned with the measurements gathered so far. The eye-white L* and C*ab limits and the hue floor are measured on the labeled eval set (`analysis-eval`, 2026-10-09): the fewest false rejects that keep agreement, label accuracy and the variant catch rate at the untuned level or better, a false-reject rate of 0.18 on 72 usable photos, down from 0.24. The eye-white measure and its L* cut-off were retuned in `backlog-1` (2026-10-13), because the old brightest 40% of the whole opening was mostly lids, lashes and iris and so followed skin depth: with the irises left out, the brightest 30% and a cut-off of L* 24, the tuning set's `dark` false rejects fell from 14 to 4 (deep skin 6 of 24 usable photos to none) and its catch rate rose from 0.8812 to 0.9167, with agreement, label accuracy and the false-reject rate all better. The tuning set's `tint` false rejects rose from 8 to 12 on the new measure; the C*ab limit was re-swept on it in `backlog-2` triage (C*ab 20–32), no limit kept all four ratchets, so 22 stays (BL-50). The skin chroma range is set against the Monk Skin Tone scale (C*ab 3.8 to 27.9, hue 49° to 89°) and was left as it was. `RETAKE_TIPS` holds the copy of the approved canvas screens `BadNoFace`, `BadSmallFace`, `BadDark`, `BadTint`, `BadFilter` and `BadSeveral`; the shared heading and buttons belong to the web flow.
 
 ## Edge Cases
 
@@ -55,9 +55,9 @@ The first problem found is returned with the measurements gathered so far. The e
 
 ## Requirements
 
-### Requirement: The check reports at most one of four problems
+### Requirement: The check reports at most one problem
 
-The photo check SHALL take the same RGBA pixel buffer, width and height as color sampling, plus the landmarks of one face, or none when no face was detected. It SHALL return either no problem or exactly one of `no-face`, `dark`, `tint` and `filter`. The four SHALL be checked in that order, and the first that applies SHALL be the one reported. Every result SHALL also carry the measurements it was judged by: the face width in pixels, the eye-white color and the skin color, each absent when it could not be measured.
+The photo check SHALL take the same RGBA pixel buffer, width and height as color sampling, plus the landmarks of one face, or none when no face was detected. It SHALL return either no problem or exactly one of `no-face`, `small-face`, `dark`, `tint` and `filter`. The five SHALL be checked in that order, and the first that applies SHALL be the one reported. Every result SHALL also carry the measurements it was judged by: the face width in pixels, the eye-white color and the skin color, each absent when it could not be measured.
 
 #### Scenario: A good photo
 
@@ -69,9 +69,9 @@ The photo check SHALL take the same RGBA pixel buffer, width and height as color
 - **WHEN** a photo is both too dark and tinted
 - **THEN** only `dark` is reported
 
-### Requirement: A missing, small or cut-off face is reported as no face
+### Requirement: A missing, cut-off or small face is turned back
 
-The check SHALL report `no-face` when no landmarks are given, when the face is narrower than the minimum face width, or when any landmark falls outside the image.
+The check SHALL report `no-face` when no landmarks are given or when any landmark falls outside the image. It SHALL report `small-face` when the whole face is inside the image and narrower than the minimum face width. A face that is both cut off and too small SHALL be reported as `no-face`, since coming closer would cut off more of it.
 
 #### Scenario: No face detected
 
@@ -81,11 +81,16 @@ The check SHALL report `no-face` when no landmarks are given, when the face is n
 #### Scenario: A face too small
 
 - **WHEN** the face is narrower than the minimum face width
-- **THEN** `no-face` is reported
+- **THEN** `small-face` is reported, with the face width
 
 #### Scenario: A face partly out of frame
 
 - **WHEN** some landmarks fall outside the image
+- **THEN** `no-face` is reported
+
+#### Scenario: A small face partly out of frame
+
+- **WHEN** a face is narrower than the minimum face width and some of its landmarks fall outside the image
 - **THEN** `no-face` is reported
 
 ### Requirement: A photo that passes can be sampled
@@ -200,7 +205,7 @@ The check SHALL report `filter` when the skin color is near-gray, more saturated
 
 ### Requirement: Each problem has its own retake tip
 
-Each of the four problems SHALL have its own retake tip, and so SHALL `several-faces`. The check never reports `several-faces`: the web flow detects it from the face count, and the vision call can report it too. A tip has a title, a message saying what is wrong, a tip saying how to retake, and an icon name. All five SHALL be distinct. Each of the four SHALL equal the copy of its screen on the approved MVP canvas (`BadNoFace`, `BadDark`, `BadTint`, `BadFilter`). The several-faces tip SHALL equal the copy approved for it on the canvas.
+Each of the five problems SHALL have its own retake tip, and so SHALL `several-faces`. The check never reports `several-faces`: the web flow detects it from the face count, and the vision call can report it too. A tip has a title, a message saying what is wrong, a tip saying how to retake, and an icon name. All six SHALL be distinct. Each of the five SHALL equal the copy of its screen on the approved MVP canvas (`BadNoFace`, `BadSmallFace`, `BadDark`, `BadTint`, `BadFilter`). The several-faces tip SHALL equal the copy approved for it on the canvas.
 
 #### Scenario: Four bad photos, four tips
 
@@ -215,7 +220,12 @@ Each of the four problems SHALL have its own retake tip, and so SHALL `several-f
 #### Scenario: Several faces has its own tip
 
 - **WHEN** the several-faces tip is read
-- **THEN** it differs from the other four and equals its approved canvas copy
+- **THEN** it differs from the other five and equals its approved canvas copy
+
+#### Scenario: The small-face tip says to come closer
+
+- **WHEN** the small-face tip is read
+- **THEN** its title is "Face too small" and its tip starts with "Come closer"
 
 ### Requirement: Malformed input is refused
 

@@ -27,7 +27,10 @@ export interface Extraction {
   height: number;
   /** RGBA, row-major. */
   pixels: Uint8ClampedArray;
-  /** Up to two faces' landmarks, as the face landmarker returned them. */
+  /**
+   * Up to two faces' landmarks, relative to the whole photo: as the face landmarker returned them,
+   * or, when its first look found none, as `mergeParts` gave them from the parts.
+   */
   faces: Landmarks[];
   /** Null when no face was found. 0 is background, 1 hair. */
   hairMask: Uint8Array | null;

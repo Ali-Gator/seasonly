@@ -30,7 +30,7 @@ export function gateProblems(results, baseline: Baseline, inputsHash: string): s
 // evals/pipeline.ts — the Node stage
 export async function runPhotos(photos, { photosDir, cacheDir, version, extract, check? }): Promise<{ outcomes; report }>;
 // evals/extract.ts — the browser stage
-export const EXTRACTOR_VERSION: string; // MediaPipe version + hash of the extractor and the app's constants
+export const EXTRACTOR_VERSION: string; // MediaPipe version + hash of the extractor, the app's faces.ts and its constants
 export function createExtractor(): { extract: Extractor; close(): Promise<void> };
 // evals/run.ts — eval:run's body; never imports extract.ts
 export async function measure({ manifest, photosDir, cacheDir, resultsPath, fetchImpl?, fetchOptions?: { sleep? }, extractorVersion, createExtractor }): Promise<Results>;
@@ -54,11 +54,11 @@ Committed: `evals/manifest.json`, `results.json`, `baseline.json`, `vision-resul
 
 `eval:fetch` (and `eval:run`'s fetch) pauses 1 s between downloads. A 429 waits its `Retry-After` (seconds or an HTTP date), capped at 60 s and never under the 1 s pause, or a 5 s backoff doubling per attempt without one, for up to 4 retries.
 
-`eval:run` fetches missing photos, then for each photo reads the cached MediaPipe output, keyed by the photo's SHA-256 and `EXTRACTOR_VERSION`, or extracts it in headless Chromium: decode with EXIF orientation, scale to the app's `MAX_SIDE`, detect up to two faces, segment the hair, and crop the largest face as the app does. Node then runs the app's `pickFace`, `checkPhoto`, and for a pass `classify` on the traits the check returned, with no answers. Each usable photo that passes is also checked darkened (× 0.35), warm-cast (R × 1.15, B × 0.7) and grayscale (Rec. 709 luma). Metrics are rounded to four decimals.
+`eval:run` fetches missing photos, then for each photo reads the cached MediaPipe output, keyed by the photo's SHA-256 and `EXTRACTOR_VERSION`, or extracts it in headless Chromium: decode with EXIF orientation, scale to the app's `MAX_SIDE`, detect up to two faces, search in parts when there are none, segment the hair, and crop the largest face as the app does. The page only runs MediaPipe and the canvas; Node computes the parts and merges their faces with the app's own `searchParts` and `mergeParts`. The cache holds the merged faces, so `EXTRACTOR_VERSION` hashes the source of `faces.ts` too: any edit to that file extracts every photo again. Node then runs the app's `pickFace`, `checkPhoto`, and for a pass `classify` on the traits the check returned, with no answers. Each usable photo that passes is also checked darkened (× 0.35), warm-cast (R × 1.15, B × 0.7) and grayscale (Rec. 709 luma). Metrics are rounded to four decimals.
 
 The input hash covers the core's sampling, photo-check, classifier and palettes sources and its index, the app's `faces.ts`, `photo.ts` and `mediapipe.ts`, `evals/*.ts` (not tests), `manifest.json`, and the pinned MediaPipe version. Only git-tracked files count. The gate (`pnpm test:eval`, on every push) compares agreement, accuracy and the catch rate (higher is better) and the false-reject rate (lower is better) with the baseline at tolerance 0.
 
-Measured on 2026-10-13 (34 people, 180 photos: 10 light, 12 medium, 12 deep; 8 new people held out by every second person per skin band, sorted by surname), after `backlog-1` replaced the second photo of two same-shoot pairs (p22/5, p26/2) with photos from other shoots and then changed the eye-white measure (irises left out, brightest 30%, `dark` below L* 24). Tuning set (26 people): agreement 0.5733, label accuracy 0.1765, false-reject rate 0.2269, catch rate 0.9167, trait spread temperature 0.3297, value 0.2303, clarity 0.1883. Holdout: agreement 0.55, accuracy 0.0588, false-reject rate 0.2941. The baseline was reset to the tuning figures with the user's approval when the set grew, and again after the swap, which left them at 0.5687, 0.1345, 0.2689 and 0.8812; the eye-white change raised it to the figures above. The 16-person set had measured 0.6021, 0.1806, 0.1806 and 0.8870 on 2026-10-09.
+Measured on 2026-10-13 (34 people, 180 photos: 10 light, 12 medium, 12 deep; 8 new people held out by every second person per skin band, sorted by surname), after `backlog-1` replaced the second photo of two same-shoot pairs (p22/5, p26/2) with photos from other shoots and then changed the eye-white measure (irises left out, brightest 30%, `dark` below L* 24). Tuning set (26 people): agreement 0.5733, label accuracy 0.1765, false-reject rate 0.2269, catch rate 0.9167, trait spread temperature 0.3297, value 0.2303, clarity 0.1883. Holdout: agreement 0.55, accuracy 0.0588, false-reject rate 0.2941. The baseline was reset to the tuning figures with the user's approval when the set grew, and again after the swap, which left them at 0.5687, 0.1345, 0.2689 and 0.8812; the eye-white change raised it to the figures above. The 16-person set had measured 0.6021, 0.1806, 0.1806 and 0.8870 on 2026-10-09. The search in parts (`backlog-25`, 2026-12-30) left the four tuning figures as they were and moved the holdout to agreement 0.5396, accuracy 0.0588 and false-reject rate 0.2647, since p18/3 now passes and counts.
 
 `eval-weekly.yml` runs `eval:fetch` and `eval:run` on Mondays and on demand, with the photos cached by the manifest and no extraction cache. `node scripts/eval-drift.ts <fresh> <committed>` then prints the table, for the log and the job summary, and exits 1 when a ratcheted tuning metric differs. The metric list is `RATCHETED` from `evals/gate.ts`.
 
@@ -149,12 +149,12 @@ An entry with a `source` SHALL also carry `sha256` and `license`. An entry witho
 `pnpm eval:run` SHALL put each photo through the same steps the web app runs on an upload:
 
 1. Decode it, with EXIF orientation applied, and scale it so its longer side is at most the app's limit.
-2. Detect up to two faces with the app's MediaPipe version and face model.
+2. Detect up to two faces with the app's MediaPipe version and face model. When there are none, search the photo in parts as the app does.
 3. Choose the face, or report `several-faces`, as the app does.
 4. Segment the hair, then run the core's `checkPhoto`.
 5. For a pass, run `classify` on the traits the check returned, with no quiz answers.
 
-The MediaPipe steps SHALL run in a browser engine, because the app runs them there. The core's steps SHALL run the repository's current code. A photo's MediaPipe output MAY be cached under `evals/photos/`, keyed by the photo's hash and the MediaPipe version. A change to the core SHALL then be re-measured without re-running the browser.
+The MediaPipe steps SHALL run in a browser engine, because the app runs them there. The core's steps SHALL run the repository's current code. A photo's MediaPipe output MAY be cached under `evals/photos/`, keyed by the photo's hash, the MediaPipe version and the app's rules for searching in parts. A change to the core SHALL then be re-measured without re-running the browser.
 
 #### Scenario: A usable photo
 
@@ -170,6 +170,11 @@ The MediaPipe steps SHALL run in a browser engine, because the app runs them the
 
 - **WHEN** a photo-check limit changes and `eval:run` runs again on cached photos
 - **THEN** the outcomes reflect the new limit and the browser step is not repeated
+
+#### Scenario: The rules for searching in parts change
+
+- **WHEN** any rule for searching in parts changes (when it runs, the parts, the certainty, or how the faces are merged), and `eval:run` runs again
+- **THEN** every photo is extracted again
 
 ### Requirement: Agreement is measured across one person's photos
 

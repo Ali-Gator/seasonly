@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-130**
+_Next id:_ **BL-135**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -27,18 +27,6 @@ along the way that are worth fixing later. CLAUDE.md ("Backlog") says when to ad
 fold items in.
 
 ## Site
-
-- **[BL-125] A late tap can download while the share sheet is pending** — the share lock ends after
-  2 seconds, so a tap after that with the sheet still pending is refused by the browser: a Save
-  downloads the image, "Share my season" opens its panel behind the sheet, and each sends an extra
-  event. The design accepts it, on the belief that the open sheet covers the page; nobody has checked
-  that on a phone. If a phone takes the tap, keep the lock and ignore the browser's
-  `InvalidStateError` for a longer, bounded time: a longer lock would also block Android, where a
-  second share works.
-  _Refs:_ `apps/web/src/lib/report/share.ts` (`shareGate`), `backlog-23` review · _Status:_ deferred
-  — until the iPhone check after the backlog-23 deploy shows the page taking a tap about 3 seconds
-  after the first; no result is recorded, and the iOS Simulator is not set up on Oleg's Mac
-  (backlog-24 triage, 2026-12-29)
 
 ## Analysis
 
@@ -91,7 +79,8 @@ fold items in.
   (backlog-2 triage, 2026-10-13)
 
 - **[BL-50] Re-sweep the eye-white tint limit on the new measure** — `MAX_EYE_WHITE_CHROMA`
-  (C\*ab 22) was tuned on the old brightest-40% eye white; tuning `tint` false rejects are 12 of 27.
+  (C\*ab 22) was tuned on the old brightest-40% eye white; tuning `tint` false rejects are 13 of 27
+  since `backlog-25`.
   Swept in `backlog-2` triage (2026-10-13), C\*ab 20–32 in 0.1 steps, tuning set: every limit
   above 22 lowers agreement (0.5733 → 0.5700 at 22.1, 0.5567 at 22.2–22.6, 0.5527 at 22.7–23.5),
   and catch holds only to 22.7 with no copies of margin (tint false rejects 12 → 8 there). No
@@ -107,9 +96,24 @@ fold items in.
   requirement "Eye whites that cannot be measured do not reject a photo".
   _Refs:_ `packages/analysis/src/sampling/index.ts`, `openspec/changes/archive/*-backlog-1/design.md` · _Status:_ deferred —
   until about 50 production `photo_checked` events (PostHog, excluding preview hosts and Oleg's own
-  sessions) reach the eye-white step after the backlog-1 deploy; 36 so far from 18
+  sessions) reach the eye-white step after the backlog-1 deploy; 38 so far from 19
   people, 0 null. Counted on host `seasonly.me` only: Oleg's own sessions cannot be told apart, so
-  36 is an upper bound (backlog-24 triage, 2026-12-29)
+  38 is an upper bound (backlog-25 triage, 2026-12-30)
+
+- **[BL-132] A low-resolution close-up is told to come closer** — `MIN_FACE_WIDTH` is 120 absolute
+  pixels and `checkImage` never scales a photo up, so in an image under 240 px wide a face that
+  fills half the width, as the tip asks, still gets "Face too small". It was refused before too, as
+  "No face found". Such a photo needs wording of its own ("use the original, larger photo"), so a
+  canvas change.
+  _Refs:_ `packages/analysis/src/photo-check/index.ts`, `tips.ts`, `backlog-25` review · _Status:_ open
+
+- **[BL-133] Two overlapping people found only in parts can count as one** — `mergeParts` takes a
+  face whose center lies in a wider one for the same face, so two people whose faces overlap that
+  much, and whom the first look missed, are checked as one instead of `several-faces`. Reproduced
+  with made-up boxes, not with MediaPipe. Call two readings the same only when their boxes nearly
+  coincide (overlap over union: 0.94 for one face in two parts, 0.25 and 0.31 for the two pairs);
+  measure the limit on real readings first, since one too strict reports one person as two.
+  _Refs:_ `apps/web/src/lib/capture/faces.ts` (`mergeParts`), `backlog-25` review · _Status:_ open
 
 ## Privacy
 
@@ -117,19 +121,19 @@ fold items in.
   `photo_checked` carries the outline outcome and time (BL-68), set the wait from the late rate and
   the made-time spread.
   _Refs:_ `apps/web/src/lib/capture/photo.ts` · _Status:_ deferred — until about 50 production
-  `photo_checked` passes on host `seasonly.me` carry the outline outcome; 25 so far, all `made`,
-  24 of them within 152 ms and one in 2,044 ms. Oleg's own sessions cannot be told apart, so the
-  count includes them (backlog-24 triage, 2026-12-29)
+  `photo_checked` passes on host `seasonly.me` carry the outline outcome; 27 so far, all `made`,
+  26 of them within 152 ms and one in 2,044 ms. Oleg's own sessions cannot be told apart, so the
+  count includes them (backlog-25 triage, 2026-12-30)
 
 ## Code quality
 
 ## Testing
 
-- **[BL-129] A blocked commit does not name the test that failed** — `pre-commit-tests.sh` sends
-  the gates' output to stdout, and the agent sees only stderr, so it reads "Tests failed" and no
-  more. On 2026-12-29 the unit suite blocked one commit this way and passed on the next run with
-  the same files, so a flaky test may be hiding. Send the failing gate's output to stderr.
-  _Refs:_ `scripts/hooks/pre-commit-tests.sh`, `backlog-24` · _Status:_ open
+- **[BL-134] A metrics test helper does not know `small-face`** — `photo()` in the eval's metrics
+  tests lists the problems by hand without it, so a test that passes `small-face` would record a
+  pass with that as its season, and a cast hides it from the compiler. No test does yet. Use
+  `PROBLEMS` there; it edits an existing test, so it needs approval.
+  _Refs:_ `evals/metrics.test.ts` (`photo`), `backlog-25` review · _Status:_ open
 
 - **[BL-54] TikTok's in-app browser is untested against the bot check** — Instagram's passed on
   2026-10-17 (camera, analysis and report email on an iPhone, no 403). TikTok shows no tappable bio
@@ -149,7 +153,7 @@ fold items in.
   `$session_entry_url`, which would repeat them on every event of the visit.
   _Refs:_ `apps/web/src/lib/mcp/result.ts` (`PLUGIN_LINK`), `openspec/specs/chat-plugin/spec.md`,
   `capture-flow` · _Status:_ deferred — until about 20 people have opened `/analyze` with
-  `utm_source=chat-plugin`; 2 since 2026-10-13 (Oleg's call, backlog-23 triage; still 2 on 2026-12-29)
+  `utm_source=chat-plugin`; 2 since 2026-10-13 (Oleg's call, backlog-23 triage; still 2 on 2026-12-30)
 
 - **[BL-33] Rate-limit `/api/mcp`** — the endpoint is public and unauthenticated; a call is pure
   computation, so no limit ships. A plain per-IP Vercel firewall rule is the wrong fix now that both
@@ -157,7 +161,7 @@ fold items in.
   Hobby plan can count only by IP or JA4. If abuse shows, block its address, or start with a high
   threshold in Log mode.
   _Refs:_ `apps/web/src/app/api/mcp/route.ts` · _Status:_ deferred — if Vercel usage shows abuse;
-  usage could not be read on 2026-12-24 or 2026-12-29 (the Vercel connection has no observability or
+  usage could not be read on 2026-12-24, 2026-12-29 or 2026-12-30 (the Vercel connection has no observability or
   firewall access), so this is unverified, not clean. Last count: about 15 sampled Sentry traces in 14 days,
   before the listings (backlog-15 triage, 2026-10-19)
 

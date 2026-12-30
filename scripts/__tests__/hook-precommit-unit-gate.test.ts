@@ -99,6 +99,30 @@ describe("the pre-commit gate", () => {
     expect(() => readFileSync(log, "utf8")).toThrow();
   });
 
+  /** {@link openspec/specs/spec-workflow/spec.md#scenario-a-refusal-names-what-failed} */
+  it.each(["format:check", "lint", "typecheck", "test:unit"])(
+    "shows what %s printed, on either stream, when it fails",
+    (gate) => {
+      const root = makeRoot({ installed: true });
+      roots.push(root);
+      writeFileSync(
+        join(root, "bin/pnpm"),
+        "#!/usr/bin/env bash\n" +
+          `if [[ "$1" != "${gate}" ]]; then exit 0; fi\n` +
+          'echo "$1 stdout line"\n' +
+          'echo "$1 stderr line" >&2\n' +
+          "exit 1\n",
+        { mode: 0o755 },
+      );
+
+      const { status, stderr } = runGate(root);
+
+      expect(status).toBe(2);
+      expect(stderr).toContain(`${gate} stdout line`);
+      expect(stderr).toContain(`${gate} stderr line`);
+    },
+  );
+
   it("does not intercept a command that is not a git commit", () => {
     const root = makeRoot({ installed: true });
     roots.push(root);

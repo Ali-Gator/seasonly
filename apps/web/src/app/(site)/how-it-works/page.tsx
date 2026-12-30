@@ -8,7 +8,14 @@ import { pageMetadata } from "@/lib/site/routes";
 export const metadata = pageMetadata("/how-it-works");
 
 /** The order the board lists them in. */
-const REJECTIONS: RetakeReason[] = ["dark", "tint", "filter", "no-face", "several-faces"];
+const REJECTIONS: RetakeReason[] = [
+  "dark",
+  "tint",
+  "filter",
+  "no-face",
+  "small-face",
+  "several-faces",
+];
 
 const FAQ: FaqItem[] = [
   [
@@ -17,7 +24,7 @@ const FAQ: FaqItem[] = [
   ],
   [
     "Why was my photo rejected?",
-    "The photo check found something that would throw off your result: too little light, tinted light, a filter, no face in the frame, or more than one face. You get one tip to fix it, then retake.",
+    "The photo check found something that would throw off your result: too little light, tinted light, a filter, no face in the frame, a face too small to read, or more than one face. You get one tip to fix it, then retake.",
   ],
   [
     "What happens to my photo?",
@@ -54,7 +61,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 const SECTION = "flex flex-col gap-(--space-4) border-t border-(--line) pt-(--space-6)";
 
 /**
- * How it works, from canvas board "HowItWorks": the photo check's five rejections from the
+ * How it works, from canvas board "HowItWorks": the photo check's rejections from the
  * retake tips, and the disagree line from the shared agreement copy.
  *
  * {@link openspec/specs/site-content/spec.md#requirement-how-it-works-describes-the-real-checks}

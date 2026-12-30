@@ -633,7 +633,7 @@ describe("/how-it-works", () => {
   const out = html(<HowItWorks />);
 
   /** {@link openspec/specs/site-content/spec.md#scenario-all-five-rejections} */
-  it("names all five reasons a photo is turned back", () => {
+  it("names all six reasons a photo is turned back", () => {
     const titles = Object.values(RETAKE_TIPS).map((t) => t.title);
     expect(titles).toEqual(
       expect.arrayContaining([
@@ -641,10 +641,19 @@ describe("/how-it-works", () => {
         "Tinted light",
         "Filter detected",
         "No face found",
+        "Face too small",
         "More than one face",
       ]),
     );
     for (const title of titles) expect(text(out)).toContain(title);
+  });
+
+  /** {@link openspec/specs/site-content/spec.md#scenario-a-face-too-small-is-a-rejection-too} */
+  it("names a face too small in the list and in the FAQ", () => {
+    expect(text(out)).toContain("Face too small");
+    expect(text(out)).toContain(
+      "The photo check found something that would throw off your result: too little light, tinted light, a filter, no face in the frame, a face too small to read, or more than one face. You get one tip to fix it, then retake.",
+    );
   });
 
   /** {@link openspec/specs/site-content/spec.md#scenario-photo-and-quiz-disagree} */

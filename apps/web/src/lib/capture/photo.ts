@@ -1,12 +1,22 @@
 import { checkPhoto, type PhotoMeasures, type RetakeReason, type Traits } from "@seasonly/analysis";
 
-import { cropBox, landmarkBox, pickFace } from "./faces";
-import { loadPerson, loadVision } from "./mediapipe";
+import {
+  cropBox,
+  FACE_CERTAINTY,
+  type Landmarks,
+  landmarkBox,
+  mergeParts,
+  PART_CERTAINTY,
+  pickFace,
+  searchParts,
+} from "./faces";
+import { loadPerson, loadVision, type Vision } from "./mediapipe";
 
 /**
- * The on-device check of one photo: decode and downscale, landmarks for up to two faces, the
- * hair mask, `checkPhoto`, then for a pass the traits from the full photo, the face crop and the
- * crop's outline. Browser only. Nothing here leaves the device.
+ * The on-device check of one photo: decode and downscale, landmarks for up to two faces, looked
+ * for again in parts of the photo when the whole gives none, the hair mask, `checkPhoto`, then for
+ * a pass the traits from the full photo, the face crop and the crop's outline. Browser only.
+ * Nothing here leaves the device.
  *
  * {@link openspec/specs/capture-flow/spec.md#requirement-every-photo-is-checked-on-the-device-before-anything-is-uploaded}
  */
@@ -118,6 +128,30 @@ export async function outline(
   }
 }
 
+/**
+ * The faces found in the parts of a photo whose first look found none.
+ *
+ * {@link openspec/specs/capture-flow/spec.md#requirement-a-photo-with-no-face-at-first-look-is-searched-in-parts}
+ */
+function searchFaces(landmarker: Vision["landmarker"], photo: HTMLCanvasElement): Landmarks[] {
+  const { width, height } = photo;
+  const parts = searchParts(width, height);
+  if (!parts.length) return [];
+  // The landmarker is shared, so nothing here may await: a check running at the same time would
+  // look at the parts' certainty. Without baseOptions, setOptions applies before it returns.
+  try {
+    void landmarker.setOptions({ minFaceDetectionConfidence: PART_CERTAINTY });
+    const found = parts.map((part) => {
+      const { canvas, context } = canvasOf(part.width, part.height);
+      context.drawImage(photo, -part.x, -part.y);
+      return { part, faces: landmarker.detect(canvas).faceLandmarks };
+    });
+    return mergeParts(found, width, height);
+  } finally {
+    void landmarker.setOptions({ minFaceDetectionConfidence: FACE_CERTAINTY });
+  }
+}
+
 /** An uploaded file (EXIF orientation applied) or a frame taken from the camera. */
 export async function checkImage(source: Blob | ImageBitmap): Promise<CheckedPhoto> {
   const [{ landmarker, segmenter }, bitmap] = await Promise.all([
@@ -132,7 +166,8 @@ export async function checkImage(source: Blob | ImageBitmap): Promise<CheckedPho
   bitmap.close();
   const preview = await jpeg(canvas);
 
-  const faces = landmarker.detect(canvas).faceLandmarks;
+  let faces: Landmarks[] = landmarker.detect(canvas).faceLandmarks;
+  if (!faces.length) faces = searchFaces(landmarker, canvas);
   const { severalFaces, landmarks } = pickFace(faces, width, height);
   const outcome = { faceCount: faces.length, preview };
   if (severalFaces) return { ...outcome, problem: "several-faces", measures: NO_MEASURES };
