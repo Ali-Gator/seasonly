@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-130**
+_Next id:_ **BL-132**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -107,9 +107,23 @@ fold items in.
   requirement "Eye whites that cannot be measured do not reject a photo".
   _Refs:_ `packages/analysis/src/sampling/index.ts`, `openspec/changes/archive/*-backlog-1/design.md` · _Status:_ deferred —
   until about 50 production `photo_checked` events (PostHog, excluding preview hosts and Oleg's own
-  sessions) reach the eye-white step after the backlog-1 deploy; 36 so far from 18
+  sessions) reach the eye-white step after the backlog-1 deploy; 38 so far from 19
   people, 0 null. Counted on host `seasonly.me` only: Oleg's own sessions cannot be told apart, so
-  36 is an upper bound (backlog-24 triage, 2026-12-29)
+  38 is an upper bound (backlog-25 triage, 2026-12-30)
+
+- **[BL-130] The face detector misses faces the photo check could measure** — the detector looks at
+  the whole 1280 px frame once, so a face near the 120 px minimum is often not found and the photo
+  is refused as "No face found". With one photo of each of the 34 eval people shrunk onto a
+  960 × 1280 frame, it missed 15 faces at 120 px, 4 at 140 and 1 at 160; seven 640 px tiles found
+  every one of them. Look again in parts of the frame when the whole frame gives no face.
+  _Refs:_ `apps/web/src/lib/capture/photo.ts` (`checkImage`), `evals/extract.ts` · _Status:_ open —
+  found in backlog-25 triage, 2026-12-30
+
+- **[BL-131] A face too small to read is told "No face found"** — the photo check reports a face
+  under 120 px as `no-face`, and the retake tip never says to come closer, so a person with a
+  half-body photo sends another one like it. Tell them the face is too small.
+  _Refs:_ `packages/analysis/src/photo-check/tips.ts` (`RETAKE_TIPS`),
+  `openspec/specs/photo-check/spec.md` · _Status:_ open — found in backlog-25 triage, 2026-12-30
 
 ## Privacy
 
@@ -117,9 +131,9 @@ fold items in.
   `photo_checked` carries the outline outcome and time (BL-68), set the wait from the late rate and
   the made-time spread.
   _Refs:_ `apps/web/src/lib/capture/photo.ts` · _Status:_ deferred — until about 50 production
-  `photo_checked` passes on host `seasonly.me` carry the outline outcome; 25 so far, all `made`,
-  24 of them within 152 ms and one in 2,044 ms. Oleg's own sessions cannot be told apart, so the
-  count includes them (backlog-24 triage, 2026-12-29)
+  `photo_checked` passes on host `seasonly.me` carry the outline outcome; 27 so far, all `made`,
+  26 of them within 152 ms and one in 2,044 ms. Oleg's own sessions cannot be told apart, so the
+  count includes them (backlog-25 triage, 2026-12-30)
 
 ## Code quality
 
@@ -149,7 +163,7 @@ fold items in.
   `$session_entry_url`, which would repeat them on every event of the visit.
   _Refs:_ `apps/web/src/lib/mcp/result.ts` (`PLUGIN_LINK`), `openspec/specs/chat-plugin/spec.md`,
   `capture-flow` · _Status:_ deferred — until about 20 people have opened `/analyze` with
-  `utm_source=chat-plugin`; 2 since 2026-10-13 (Oleg's call, backlog-23 triage; still 2 on 2026-12-29)
+  `utm_source=chat-plugin`; 2 since 2026-10-13 (Oleg's call, backlog-23 triage; still 2 on 2026-12-30)
 
 - **[BL-33] Rate-limit `/api/mcp`** — the endpoint is public and unauthenticated; a call is pure
   computation, so no limit ships. A plain per-IP Vercel firewall rule is the wrong fix now that both
@@ -157,7 +171,7 @@ fold items in.
   Hobby plan can count only by IP or JA4. If abuse shows, block its address, or start with a high
   threshold in Log mode.
   _Refs:_ `apps/web/src/app/api/mcp/route.ts` · _Status:_ deferred — if Vercel usage shows abuse;
-  usage could not be read on 2026-12-24 or 2026-12-29 (the Vercel connection has no observability or
+  usage could not be read on 2026-12-24, 2026-12-29 or 2026-12-30 (the Vercel connection has no observability or
   firewall access), so this is unverified, not clean. Last count: about 15 sampled Sentry traces in 14 days,
   before the listings (backlog-15 triage, 2026-10-19)
 
