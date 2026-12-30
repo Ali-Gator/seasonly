@@ -29,5 +29,5 @@ The MediaPipe steps SHALL run in a browser engine, because the app runs them the
 
 #### Scenario: The rules for searching in parts change
 
-- **WHEN** the size of the parts or the certainty they ask for changes, and `eval:run` runs again
+- **WHEN** any rule for searching in parts changes (when it runs, the parts, the certainty, or how the faces are merged), and `eval:run` runs again
 - **THEN** every photo is extracted again

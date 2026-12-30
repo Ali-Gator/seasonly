@@ -47,7 +47,9 @@ MediaPipe scales the whole frame to a small fixed size, so a face's share of the
 
 **In `photo.ts`,** `checkImage` sets the confidence with `setOptions` on the same landmarker, detects in each part and restores 0.5 in a `finally`, with no `await` between, so an overlapping check never sees 0.7. `faceCount` comes from the merged list.
 
-**In `evals/extract.ts`,** the page splits "detect" from "segment", and Node computes the parts and merges the faces with the same functions, as it already does for `cropBox`. The search runs before the hair step. `EXTRACTOR_VERSION` gains the size of the parts and the certainty, or an edit to them would reuse old cached output. The comment on `Extraction.faces` in `evals/pipeline.ts` changes with it.
+**In `evals/extract.ts`,** the page splits "detect" from "segment", and Node computes the parts and merges the faces with the same functions, as it already does for `cropBox`. The search runs before the hair step. `EXTRACTOR_VERSION` also hashes the source of `faces.ts`, as it already hashes `extract.ts`: the cache holds the merged faces, so an edit to any rule there would otherwise reuse old output. The comment on `Extraction.faces` in `evals/pipeline.ts` changes with it.
+
+**Open point.** Of 422 crops of part of a face, two of eyes and nose alone newly passed at 0.5. They were not run again at 0.7.
 
 **Accuracy.** Landmarks read through a part are closer to the same face at full size than those of the whole frame: median distance 0.67 % of the face width against 1.08 %, 904 cases.
 
@@ -76,6 +78,7 @@ The four ratcheted tuning metrics are unchanged, so `baseline.json` stays. The h
 - **Eval:** `PROBLEMS` in `evals/metrics.ts` gains `small-face`. **The compiler does not catch it if this is forgotten**, and the count turns into NaN. `EXPECTS` in `evals/manifest.ts` stays, since no photo is labeled for it. One photo changes: `p14/6`, 108 px wide, expected `several-faces`, goes from `no-face` to `small-face`.
 - **Site:** `/how-it-works` lists it after `no-face`, the FAQ answer names it, and the comment that says "five rejections" is corrected. The GPT-alternative page's prose ("a missing face") stays: it does not claim a full list.
 - **Nothing else changes.** The retake screen and the flow state take any `RetakeReason`. The vision call and `/api/analyze` never report it. A photo that cannot be decoded still shows "No face found", as before.
+- **Reach,** measured with the parts and the certainty of BL-130, one photo of each of the 34 eval people on a 960 × 1280 frame: a face is found for all 34 at 100 and 115 px, for 28 at 80 px and for none at 60 px. The new message covers faces from about 80 to 120 px. A smaller one still gets "No face found".
 - **Order:** after BL-130. On its own it would have changed nothing for any production photo so far, since the detector found no face in those.
 
 **Corrections to the bullets.** What the four refused photos of 2026-12-29 showed is not known. They had a face count of 0, so BL-131 alone would not have helped; BL-130 may have.

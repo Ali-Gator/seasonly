@@ -68,7 +68,7 @@ A checked photo's type SHALL carry its traits and its face crop exactly when it 
 
 #### Scenario: A photo taken from too far away
 
-- **WHEN** a photo's only face is narrower than the core's minimum face width
+- **WHEN** the only face the check finds in a photo is narrower than the core's minimum face width
 - **THEN** the retake screen shows "Face too small" and the tip to come closer
 
 #### Scenario: A good photo
