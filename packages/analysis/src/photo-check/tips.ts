@@ -1,7 +1,7 @@
 /**
  * The retake tip for each photo problem, verbatim from the approved MVP canvas
  * (https://claude.ai/artifact/Q83bgjLjtYk2sS1ovCffy3): the danger note's title and message, and
- * the retake-tip note's text and icon, on BadNoFace, BadDark, BadTint and BadFilter.
+ * the retake-tip note's text and icon, on BadNoFace, BadSmallFace, BadDark, BadTint and BadFilter.
  * The shared heading and the Retake and Upload buttons belong to the screen, not to a problem.
  * `several-faces` never comes out of `checkPhoto`: the web flow finds it from the face count and
  * the vision call can report it. Its copy is BadSeveral on the canvas, approved 2026-10-03.
@@ -28,6 +28,12 @@ export const RETAKE_TIPS: Record<RetakeReason, RetakeTip> = {
     message: "We couldn't find a face in this photo.",
     tip: "Hold the phone at eye level, with your whole face in the frame and your hair off your forehead.",
     icon: "info",
+  },
+  "small-face": {
+    title: "Face too small",
+    message: "Your face is too small in this photo to read your colors.",
+    tip: "Come closer, so your face fills about half the width of the frame. Head and shoulders is enough.",
+    icon: "camera",
   },
   dark: {
     title: "Too dark",

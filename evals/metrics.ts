@@ -15,6 +15,7 @@ import { type EvalPhoto, expectOf, type Season } from "./manifest.ts";
 export type Problem = PhotoProblem | "several-faces";
 export const PROBLEMS = [
   "no-face",
+  "small-face",
   "dark",
   "tint",
   "filter",

@@ -156,7 +156,7 @@ function atMinWidth(): Point[] {
 }
 
 describe("checkPhoto", () => {
-  /** {@link openspec/specs/photo-check/spec.md#requirement-the-check-reports-at-most-one-of-four-problems} */
+  /** {@link openspec/specs/photo-check/spec.md#requirement-the-check-reports-at-most-one-problem} */
   describe("one problem at most", () => {
     /** {@link openspec/specs/photo-check/spec.md#scenario-a-good-photo} */
     it("passes a good photo with every measurement present", () => {
@@ -178,7 +178,7 @@ describe("checkPhoto", () => {
     });
   });
 
-  /** {@link openspec/specs/photo-check/spec.md#requirement-a-missing-small-or-cut-off-face-is-reported-as-no-face} */
+  /** {@link openspec/specs/photo-check/spec.md#requirement-a-missing-cut-off-or-small-face-is-turned-back} */
   describe("no face", () => {
     /** {@link openspec/specs/photo-check/spec.md#scenario-no-face-detected} */
     it("reports no-face without landmarks, every measurement absent", () => {
@@ -189,9 +189,9 @@ describe("checkPhoto", () => {
     });
 
     /** {@link openspec/specs/photo-check/spec.md#scenario-a-face-too-small} */
-    it("reports no-face for a face half the minimum width", () => {
+    it("reports small-face for a face half the minimum width", () => {
       const check = checkPhoto(face({ landmarks: scaled(MIN_FACE_WIDTH / 2 / FULL_WIDTH) }));
-      expect(check.problem).toBe("no-face");
+      expect(check.problem).toBe("small-face");
       expect(check.measures.faceWidth).toBeCloseTo(MIN_FACE_WIDTH / 2, 6);
     });
 
@@ -202,6 +202,16 @@ describe("checkPhoto", () => {
       ["not a number", LM.map((p, i) => (i === 10 ? { x: NaN, y: NaN } : p))],
     ])("reports no-face for a landmark %s", (_, landmarks) => {
       expect(problem(face({ landmarks }))).toBe("no-face");
+    });
+
+    /** {@link openspec/specs/photo-check/spec.md#scenario-a-small-face-partly-out-of-frame} */
+    it("reports no-face for a face both small and cut off", () => {
+      const small = scaled(MIN_FACE_WIDTH / 2 / FULL_WIDTH);
+      // Its right half is past the edge.
+      const landmarks = small.map((p) => ({ x: p.x + 1 - CENTER.x, y: p.y }));
+      const check = checkPhoto(face({ landmarks }));
+      expect(check.measures.faceWidth).toBeLessThan(MIN_FACE_WIDTH);
+      expect(check.problem).toBe("no-face");
     });
 
     /** Design decision 5: the eye whites stay measurable at the smallest face that passes. */
@@ -454,8 +464,8 @@ describe("RETAKE_TIPS", () => {
 
   /**
    * Copied from the approved MVP canvas, https://claude.ai/artifact/Q83bgjLjtYk2sS1ovCffy3:
-   * the danger and retake-tip notes of project/BadNoFace.dc.html, BadDark, BadTint, BadFilter and
-   * BadSeveral.
+   * the danger and retake-tip notes of project/BadNoFace.dc.html, BadSmallFace, BadDark, BadTint,
+   * BadFilter and BadSeveral.
    *
    * {@link openspec/specs/photo-check/spec.md#scenario-tips-match-the-canvas}
    */
@@ -466,6 +476,12 @@ describe("RETAKE_TIPS", () => {
         message: "We couldn't find a face in this photo.",
         tip: "Hold the phone at eye level, with your whole face in the frame and your hair off your forehead.",
         icon: "info",
+      },
+      "small-face": {
+        title: "Face too small",
+        message: "Your face is too small in this photo to read your colors.",
+        tip: "Come closer, so your face fills about half the width of the frame. Head and shoulders is enough.",
+        icon: "camera",
       },
       dark: {
         title: "Too dark",
@@ -500,10 +516,18 @@ describe("RETAKE_TIPS", () => {
    *
    * {@link openspec/specs/photo-check/spec.md#requirement-each-problem-has-its-own-retake-tip}
    */
-  it("has a several-faces tip distinct from the other four", () => {
-    const { "several-faces": several, ...four } = RETAKE_TIPS;
-    expect(Object.keys(four).sort()).toEqual(["dark", "filter", "no-face", "tint"]);
-    for (const tip of Object.values(four)) expect(several).not.toEqual(tip);
+  it("has a several-faces tip distinct from the other five", () => {
+    const { "several-faces": several, ...five } = RETAKE_TIPS;
+    expect(Object.keys(five).sort()).toEqual(["dark", "filter", "no-face", "small-face", "tint"]);
+    for (const tip of Object.values(five)) expect(several).not.toEqual(tip);
     expect(several.title).toBe("More than one face");
+  });
+
+  /** {@link openspec/specs/photo-check/spec.md#scenario-the-small-face-tip-says-to-come-closer} */
+  it("tells a person whose face is too small to come closer", () => {
+    const check = checkPhoto(face({ landmarks: scaled(MIN_FACE_WIDTH / 2 / FULL_WIDTH) }));
+    const tip = RETAKE_TIPS[check.problem as PhotoProblem];
+    expect(tip.title).toBe("Face too small");
+    expect(tip.tip).toMatch(/^Come closer/);
   });
 });

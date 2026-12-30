@@ -160,6 +160,15 @@ describe("retakes", () => {
     });
   });
 
+  /** {@link openspec/specs/capture-flow/spec.md#scenario-a-photo-taken-from-too-far-away} */
+  it("asks for a retake of a photo whose face is too small", () => {
+    const state = run([
+      { type: "checking", id: 1 },
+      { type: "checked", id: 1, problem: "small-face", photo: null, previewUrl: "blob:p" },
+    ]);
+    expect(state.step).toMatchObject({ name: "retake", problem: "small-face" });
+  });
+
   /** {@link openspec/specs/capture-flow/spec.md#scenario-second-failure-in-a-row} */
   it("offers to continue without a photo after the second failure in a row, until a pass", () => {
     const twice = run([

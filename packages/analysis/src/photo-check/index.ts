@@ -32,7 +32,7 @@ const MAX_SKIN_CHROMA = 45;
 /** Skin hue outside this range, in degrees, is a filter, judged only from `minChroma` up. */
 const SKIN_HUE = { from: -10, to: 100, minChroma: 6 };
 
-export type PhotoProblem = "no-face" | "dark" | "tint" | "filter";
+export type PhotoProblem = "no-face" | "small-face" | "dark" | "tint" | "filter";
 
 export interface PhotoMeasures {
   /** Pixels across the landmarks' bounding box. */
@@ -64,9 +64,9 @@ function isFiltered(skin: Lab): boolean {
 }
 
 /**
- * Checks, in order, for no face, too dark, tinted light and a filter, and reports the first that
- * applies with the measurements gathered so far. Refuses malformed input as `samplePhoto` does.
- * Reads its input, never writes it.
+ * Checks, in order, for no face, a face too small, too dark, tinted light and a filter, and
+ * reports the first that applies with the measurements gathered so far. Refuses malformed input as
+ * `samplePhoto` does. Reads its input, never writes it.
  */
 export function checkPhoto(input: PhotoCheckInput): PhotoCheck {
   const { landmarks, width, height, pixels, hairMask } = input;
@@ -93,8 +93,11 @@ export function checkPhoto(input: PhotoCheckInput): PhotoCheck {
 
   // Written so a NaN coordinate counts as outside.
   const outside = landmarks.some((p) => !(p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1));
+  // Before the width: coming closer would cut off more of a face already cut off.
+  if (outside) return result("no-face");
+  if (faceWidth < MIN_FACE_WIDTH) return result("small-face");
   // A null traits never follows from a face this wide; checked so a pass always samples.
-  if (outside || faceWidth < MIN_FACE_WIDTH || !sample.traits) return result("no-face");
+  if (!sample.traits) return result("no-face");
 
   const eyeWhite = sample.eyeWhite;
   measures.eyeWhite = eyeWhite;

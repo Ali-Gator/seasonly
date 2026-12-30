@@ -117,6 +117,7 @@ describe("the photo check", () => {
     expect(out.metrics.falseRejectRate).toBe(0.5);
     expect(out.metrics.falseRejects).toEqual({
       "no-face": 0,
+      "small-face": 0,
       dark: 1,
       tint: 0,
       filter: 0,
@@ -177,7 +178,14 @@ describe("an empty set", () => {
         accuracy: null,
         familyAccuracy: null,
         falseRejectRate: null,
-        falseRejects: { "no-face": 0, dark: 0, tint: 0, filter: 0, "several-faces": 0 },
+        falseRejects: {
+          "no-face": 0,
+          "small-face": 0,
+          dark: 0,
+          tint: 0,
+          filter: 0,
+          "several-faces": 0,
+        },
         expectedProblemRate: null,
         catchRate: null,
         passRate: null,

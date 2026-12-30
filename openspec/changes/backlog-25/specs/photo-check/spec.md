@@ -1,6 +1,13 @@
+## RENAMED Requirements
+
+- FROM: `### Requirement: The check reports at most one of four problems`
+- TO: `### Requirement: The check reports at most one problem`
+- FROM: `### Requirement: A missing, small or cut-off face is reported as no face`
+- TO: `### Requirement: A missing, cut-off or small face is turned back`
+
 ## MODIFIED Requirements
 
-### Requirement: The check reports at most one of four problems
+### Requirement: The check reports at most one problem
 
 The photo check SHALL take the same RGBA pixel buffer, width and height as color sampling, plus the landmarks of one face, or none when no face was detected. It SHALL return either no problem or exactly one of `no-face`, `small-face`, `dark`, `tint` and `filter`. The five SHALL be checked in that order, and the first that applies SHALL be the one reported. Every result SHALL also carry the measurements it was judged by: the face width in pixels, the eye-white color and the skin color, each absent when it could not be measured.
 
@@ -14,7 +21,7 @@ The photo check SHALL take the same RGBA pixel buffer, width and height as color
 - **WHEN** a photo is both too dark and tinted
 - **THEN** only `dark` is reported
 
-### Requirement: A missing, small or cut-off face is reported as no face
+### Requirement: A missing, cut-off or small face is turned back
 
 The check SHALL report `no-face` when no landmarks are given or when any landmark falls outside the image. It SHALL report `small-face` when the whole face is inside the image and narrower than the minimum face width. A face that is both cut off and too small SHALL be reported as `no-face`, since coming closer would cut off more of it.
 

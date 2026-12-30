@@ -127,6 +127,13 @@ describe("checkImage", () => {
     expect(checkedBox(960, 1280)).toEqual([820, 900, 130]);
   });
 
+  /** {@link openspec/specs/capture-flow/spec.md#scenario-a-photo-taken-from-too-far-away} */
+  it("reports a photo whose only face is under the minimum width as small-face", async () => {
+    const checked = await check(960, 1280, [{ x: 400, y: 500, width: 100 }]);
+    expect(checked).toMatchObject({ faceCount: 1, problem: "small-face" });
+    expect(checked.measures.faceWidth).toBeCloseTo(100, 6);
+  });
+
   /** {@link openspec/specs/capture-flow/spec.md#scenario-two-people-found-only-in-parts} */
   it("counts the faces of all parts", async () => {
     const checked = await check(960, 1280, [
