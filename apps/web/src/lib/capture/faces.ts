@@ -51,6 +51,12 @@ export const FACE_CERTAINTY = 0.5;
  */
 export const PART_CERTAINTY = 0.7;
 /**
+ * Two readings that share more than this much of the area they cover together are one face.
+ * Measured (backlog-26): the lowest pair of one face, both wide enough to count, shared 0.685.
+ * The limit leaves room under it, since turning back a good selfie is the worse error.
+ */
+const SAME_FACE_OVERLAP = 0.5;
+/**
  * Pixels. The longer side of a part, and of the largest frame the first look needs no help with:
  * in 600 × 800 it found a 122 px face every time (backlog-25).
  */
@@ -78,11 +84,20 @@ export function searchParts(width: number, height: number): Box[] {
   );
 }
 
+/** The area two boxes share, over the area they cover together. */
+const overlap = (a: Box, b: Box) => {
+  const x = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+  const y = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+  const shared = Math.max(0, x) * Math.max(0, y);
+  return shared / (a.width * a.height + b.width * b.height - shared);
+};
+
 /**
  * The faces found in the parts, each part's landmarks relative to it, as faces of the frame: the
  * two widest, widest first. A face cut by a part's edge inside the frame is left out, since a
  * neighboring part holds it whole; one past the frame's own edge stays, for the core to refuse.
- * A face whose center lies in a wider one is that face again.
+ * A face that shares more than half of the area it covers together with a kept one is that face
+ * again.
  *
  * {@link openspec/specs/capture-flow/spec.md#requirement-a-face-found-in-parts-is-a-face-of-the-whole-photo}
  */
@@ -115,11 +130,7 @@ export function mergeParts(
     .sort((a, b) => b.box.width - a.box.width);
   const kept: typeof ranked = [];
   for (const face of ranked) {
-    const x = face.box.x + face.box.width / 2;
-    const y = face.box.y + face.box.height / 2;
-    const again = kept.some(
-      ({ box }) => x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height,
-    );
+    const again = kept.some(({ box }) => overlap(box, face.box) > SAME_FACE_OVERLAP);
     if (!again) kept.push(face);
   }
   return kept.slice(0, 2).map(({ landmarks }) => landmarks);
