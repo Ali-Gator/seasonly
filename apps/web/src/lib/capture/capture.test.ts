@@ -218,6 +218,41 @@ describe("mergeParts", () => {
     ]);
   });
 
+  /** {@link openspec/specs/capture-flow/spec.md#scenario-two-people-whose-faces-partly-overlap} */
+  it("keeps two people whose faces partly overlap, found in two parts", () => {
+    const faces = mergeParts(
+      [
+        { part: part(0), faces: [seen(part(0), 400, 300, 130)] },
+        { part: part(1), faces: [seen(part(1), 460, 300, 130)] },
+      ],
+      w,
+      h,
+    );
+    expect(faces).toHaveLength(2);
+    expect(pickFace(faces, w, h).severalFaces).toBe(true);
+  });
+
+  /** {@link openspec/specs/capture-flow/spec.md#scenario-two-people-whose-faces-partly-overlap} */
+  it("keeps two people whose faces partly overlap, found in one part", () => {
+    const faces = mergeParts(
+      [{ part: part(0), faces: [seen(part(0), 400, 300, 130), seen(part(0), 460, 300, 130)] }],
+      w,
+      h,
+    );
+    expect(faces).toHaveLength(2);
+    expect(pickFace(faces, w, h).severalFaces).toBe(true);
+  });
+
+  /** {@link openspec/specs/capture-flow/spec.md#scenario-one-face-in-two-parts} */
+  it("counts one face once when its two readings are 12 px apart", () => {
+    expect(
+      merged([
+        { part: part(0), faces: [seen(part(0), 400, 300, 130)] },
+        { part: part(1), faces: [seen(part(1), 412, 300, 130)] },
+      ]),
+    ).toHaveLength(1);
+  });
+
   /** {@link openspec/specs/capture-flow/spec.md#requirement-two-measurable-faces-ask-for-a-retake} */
   it("keeps a small bystander beside a larger face, for pickFace to pass over", () => {
     const faces = mergeParts(

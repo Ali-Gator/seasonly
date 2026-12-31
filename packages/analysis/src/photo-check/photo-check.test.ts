@@ -480,7 +480,7 @@ describe("RETAKE_TIPS", () => {
       "small-face": {
         title: "Face too small",
         message: "Your face is too small in this photo to read your colors.",
-        tip: "Come closer, so your face fills about half the width of the frame. Head and shoulders is enough.",
+        tip: "Come closer, so your face fills about half the width of the frame. If it already does, this copy is too small: upload the original photo.",
         icon: "camera",
       },
       dark: {
@@ -529,5 +529,18 @@ describe("RETAKE_TIPS", () => {
     const tip = RETAKE_TIPS[check.problem as PhotoProblem];
     expect(tip.title).toBe("Face too small");
     expect(tip.tip).toMatch(/^Come closer/);
+  });
+
+  /** {@link openspec/specs/photo-check/spec.md#scenario-a-close-up-in-a-tiny-photo} */
+  it("asks for the original photo when a close-up is only 200 px wide", () => {
+    const width = 200;
+    const landmarks = scaled(SIZE / 2 / FULL_WIDTH); // half the frame, at any size
+    const { pixels } = paint(width, width, BG, [
+      { rings: ringsOf(REGIONS.forehead, landmarks), color: SKIN },
+    ]);
+    const check = checkPhoto({ pixels, width, height: width, landmarks });
+    expect(check.problem).toBe("small-face");
+    expect(check.measures.faceWidth).toBeCloseTo(100, 6);
+    expect(RETAKE_TIPS[check.problem as PhotoProblem].tip).toContain("upload the original photo");
   });
 });

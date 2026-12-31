@@ -32,7 +32,7 @@ export const RETAKE_TIPS: Record<RetakeReason, RetakeTip> = {
   "small-face": {
     title: "Face too small",
     message: "Your face is too small in this photo to read your colors.",
-    tip: "Come closer, so your face fills about half the width of the frame. Head and shoulders is enough.",
+    tip: "Come closer, so your face fills about half the width of the frame. If it already does, this copy is too small: upload the original photo.",
     icon: "camera",
   },
   dark: {

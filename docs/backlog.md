@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-135**
+_Next id:_ **BL-137**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -96,24 +96,9 @@ fold items in.
   requirement "Eye whites that cannot be measured do not reject a photo".
   _Refs:_ `packages/analysis/src/sampling/index.ts`, `openspec/changes/archive/*-backlog-1/design.md` · _Status:_ deferred —
   until about 50 production `photo_checked` events (PostHog, excluding preview hosts and Oleg's own
-  sessions) reach the eye-white step after the backlog-1 deploy; 38 so far from 19
+  sessions) reach the eye-white step after the backlog-1 deploy; 39 so far from 19
   people, 0 null. Counted on host `seasonly.me` only: Oleg's own sessions cannot be told apart, so
-  38 is an upper bound (backlog-25 triage, 2026-12-30)
-
-- **[BL-132] A low-resolution close-up is told to come closer** — `MIN_FACE_WIDTH` is 120 absolute
-  pixels and `checkImage` never scales a photo up, so in an image under 240 px wide a face that
-  fills half the width, as the tip asks, still gets "Face too small". It was refused before too, as
-  "No face found". Such a photo needs wording of its own ("use the original, larger photo"), so a
-  canvas change.
-  _Refs:_ `packages/analysis/src/photo-check/index.ts`, `tips.ts`, `backlog-25` review · _Status:_ open
-
-- **[BL-133] Two overlapping people found only in parts can count as one** — `mergeParts` takes a
-  face whose center lies in a wider one for the same face, so two people whose faces overlap that
-  much, and whom the first look missed, are checked as one instead of `several-faces`. Reproduced
-  with made-up boxes, not with MediaPipe. Call two readings the same only when their boxes nearly
-  coincide (overlap over union: 0.94 for one face in two parts, 0.25 and 0.31 for the two pairs);
-  measure the limit on real readings first, since one too strict reports one person as two.
-  _Refs:_ `apps/web/src/lib/capture/faces.ts` (`mergeParts`), `backlog-25` review · _Status:_ open
+  39 is an upper bound (backlog-26 triage, 2026-12-31)
 
 ## Privacy
 
@@ -121,19 +106,29 @@ fold items in.
   `photo_checked` carries the outline outcome and time (BL-68), set the wait from the late rate and
   the made-time spread.
   _Refs:_ `apps/web/src/lib/capture/photo.ts` · _Status:_ deferred — until about 50 production
-  `photo_checked` passes on host `seasonly.me` carry the outline outcome; 27 so far, all `made`,
-  26 of them within 152 ms and one in 2,044 ms. Oleg's own sessions cannot be told apart, so the
-  count includes them (backlog-25 triage, 2026-12-30)
+  `photo_checked` passes on host `seasonly.me` carry the outline outcome; 28 so far, all `made`,
+  27 of them within 152 ms and one in 2,044 ms. Oleg's own sessions cannot be told apart, so the
+  count includes them (backlog-26 triage, 2026-12-31)
 
 ## Code quality
 
 ## Testing
 
-- **[BL-134] A metrics test helper does not know `small-face`** — `photo()` in the eval's metrics
-  tests lists the problems by hand without it, so a test that passes `small-face` would record a
-  pass with that as its season, and a cast hides it from the compiler. No test does yet. Use
-  `PROBLEMS` there; it edits an existing test, so it needs approval.
-  _Refs:_ `evals/metrics.test.ts` (`photo`), `backlog-25` review · _Status:_ open
+- **[BL-135] Database tests time out on a busy machine** — the tests that start PGlite, a Postgres in
+  WebAssembly, take 2.6 to 8.4 s each at a load average of 34 on 8 cores, and two passed the 15 s
+  `testTimeout` in a full run, so the hook refused a docs-only commit. Both pass alone. Start one
+  database per file, or give these tests a longer limit of their own; either edits existing tests, so
+  it needs approval.
+  _Refs:_ `apps/web/src/lib/abuse/daily-cap.test.ts`, `apps/web/src/lib/draping/crops.test.ts`,
+  `vitest.config.ts`, `backlog-26` triage · _Status:_ open — found 2026-12-31
+
+- **[BL-136] E2e tests give real models 5 s to load** — several tests upload the real face photo and
+  wait for "Question 1 of 4" with Playwright's default 5 s, while the page downloads MediaPipe's wasm
+  and models from the network. Once `sentParts` was still on "Checking your photo" at 5 s; the local
+  retry passed, but CI does not retry. Give every such wait the 30 s two tests of
+  `analysis-flow.spec.ts` already have; it edits existing tests, so it needs approval.
+  _Refs:_ `e2e/analysis-flow.spec.ts` (`sentParts` and three more waits), `e2e/funnel.spec.ts`,
+  `e2e/report-delivery.spec.ts`, `backlog-26` · _Status:_ open — found 2026-12-31
 
 - **[BL-54] TikTok's in-app browser is untested against the bot check** — Instagram's passed on
   2026-10-17 (camera, analysis and report email on an iPhone, no 403). TikTok shows no tappable bio
@@ -153,7 +148,7 @@ fold items in.
   `$session_entry_url`, which would repeat them on every event of the visit.
   _Refs:_ `apps/web/src/lib/mcp/result.ts` (`PLUGIN_LINK`), `openspec/specs/chat-plugin/spec.md`,
   `capture-flow` · _Status:_ deferred — until about 20 people have opened `/analyze` with
-  `utm_source=chat-plugin`; 2 since 2026-10-13 (Oleg's call, backlog-23 triage; still 2 on 2026-12-30)
+  `utm_source=chat-plugin`; 2 since 2026-10-13 (Oleg's call, backlog-23 triage; still 2 on 2026-12-31)
 
 - **[BL-33] Rate-limit `/api/mcp`** — the endpoint is public and unauthenticated; a call is pure
   computation, so no limit ships. A plain per-IP Vercel firewall rule is the wrong fix now that both
