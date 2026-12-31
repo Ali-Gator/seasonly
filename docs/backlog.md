@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-136**
+_Next id:_ **BL-137**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -100,21 +100,6 @@ fold items in.
   people, 0 null. Counted on host `seasonly.me` only: Oleg's own sessions cannot be told apart, so
   39 is an upper bound (backlog-26 triage, 2026-12-31)
 
-- **[BL-132] A low-resolution close-up is told to come closer** — `MIN_FACE_WIDTH` is 120 absolute
-  pixels and `checkImage` never scales a photo up, so in an image under 240 px wide a face that
-  fills half the width, as the tip asks, still gets "Face too small". It was refused before too, as
-  "No face found". Such a photo needs wording of its own ("use the original, larger photo"), so a
-  canvas change.
-  _Refs:_ `packages/analysis/src/photo-check/index.ts`, `tips.ts`, `backlog-25` review · _Status:_ open
-
-- **[BL-133] Two overlapping people found only in parts can count as one** — `mergeParts` takes a
-  face whose center lies in a wider one for the same face, so two people whose faces overlap that
-  much, and whom the first look missed, are checked as one instead of `several-faces`. Reproduced
-  with made-up boxes, not with MediaPipe. Call two readings the same only when their boxes nearly
-  coincide (overlap over union: 0.94 for one face in two parts, 0.25 and 0.31 for the two pairs);
-  measure the limit on real readings first, since one too strict reports one person as two.
-  _Refs:_ `apps/web/src/lib/capture/faces.ts` (`mergeParts`), `backlog-25` review · _Status:_ open
-
 ## Privacy
 
 - **[BL-104] Tune the 3 s person-segmenter wait** — `outline()` gives up after a fixed 3 s. Once
@@ -129,12 +114,6 @@ fold items in.
 
 ## Testing
 
-- **[BL-134] A metrics test helper does not know `small-face`** — `photo()` in the eval's metrics
-  tests lists the problems by hand without it, so a test that passes `small-face` would record a
-  pass with that as its season, and a cast hides it from the compiler. No test does yet. Use
-  `PROBLEMS` there; it edits an existing test, so it needs approval.
-  _Refs:_ `evals/metrics.test.ts` (`photo`), `backlog-25` review · _Status:_ open
-
 - **[BL-135] Database tests time out on a busy machine** — the tests that start PGlite, a Postgres in
   WebAssembly, take 2.6 to 8.4 s each at a load average of 34 on 8 cores, and two passed the 15 s
   `testTimeout` in a full run, so the hook refused a docs-only commit. Both pass alone. Start one
@@ -142,6 +121,13 @@ fold items in.
   it needs approval.
   _Refs:_ `apps/web/src/lib/abuse/daily-cap.test.ts`, `apps/web/src/lib/draping/crops.test.ts`,
   `vitest.config.ts`, `backlog-26` triage · _Status:_ open — found 2026-12-31
+
+- **[BL-136] The outline e2e test gives real models 5 s to load** — `sentParts` uploads a photo and
+  waits for "Question 1 of 4" with Playwright's default 5 s, while the page downloads MediaPipe's wasm
+  and models from the network. Once it was still on "Checking your photo" at 5 s; the local retry
+  passed, but CI does not retry. Give that wait a longer limit, as the test's later 20 s poll has; it
+  edits an existing test, so it needs approval.
+  _Refs:_ `e2e/analysis-flow.spec.ts` (`sentParts`), `backlog-26` · _Status:_ open — found 2026-12-31
 
 - **[BL-54] TikTok's in-app browser is untested against the bot check** — Instagram's passed on
   2026-10-17 (camera, analysis and report email on an iPhone, no 403). TikTok shows no tappable bio
