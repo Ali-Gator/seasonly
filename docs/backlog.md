@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-135**
+_Next id:_ **BL-136**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -96,9 +96,9 @@ fold items in.
   requirement "Eye whites that cannot be measured do not reject a photo".
   _Refs:_ `packages/analysis/src/sampling/index.ts`, `openspec/changes/archive/*-backlog-1/design.md` · _Status:_ deferred —
   until about 50 production `photo_checked` events (PostHog, excluding preview hosts and Oleg's own
-  sessions) reach the eye-white step after the backlog-1 deploy; 38 so far from 19
+  sessions) reach the eye-white step after the backlog-1 deploy; 39 so far from 19
   people, 0 null. Counted on host `seasonly.me` only: Oleg's own sessions cannot be told apart, so
-  38 is an upper bound (backlog-25 triage, 2026-12-30)
+  39 is an upper bound (backlog-26 triage, 2026-12-31)
 
 - **[BL-132] A low-resolution close-up is told to come closer** — `MIN_FACE_WIDTH` is 120 absolute
   pixels and `checkImage` never scales a photo up, so in an image under 240 px wide a face that
@@ -121,9 +121,9 @@ fold items in.
   `photo_checked` carries the outline outcome and time (BL-68), set the wait from the late rate and
   the made-time spread.
   _Refs:_ `apps/web/src/lib/capture/photo.ts` · _Status:_ deferred — until about 50 production
-  `photo_checked` passes on host `seasonly.me` carry the outline outcome; 27 so far, all `made`,
-  26 of them within 152 ms and one in 2,044 ms. Oleg's own sessions cannot be told apart, so the
-  count includes them (backlog-25 triage, 2026-12-30)
+  `photo_checked` passes on host `seasonly.me` carry the outline outcome; 28 so far, all `made`,
+  27 of them within 152 ms and one in 2,044 ms. Oleg's own sessions cannot be told apart, so the
+  count includes them (backlog-26 triage, 2026-12-31)
 
 ## Code quality
 
@@ -134,6 +134,14 @@ fold items in.
   pass with that as its season, and a cast hides it from the compiler. No test does yet. Use
   `PROBLEMS` there; it edits an existing test, so it needs approval.
   _Refs:_ `evals/metrics.test.ts` (`photo`), `backlog-25` review · _Status:_ open
+
+- **[BL-135] Database tests time out on a busy machine** — the tests that start PGlite, a Postgres in
+  WebAssembly, take 2.6 to 8.4 s each at a load average of 34 on 8 cores, and two passed the 15 s
+  `testTimeout` in a full run, so the hook refused a docs-only commit. Both pass alone. Start one
+  database per file, or give these tests a longer limit of their own; either edits existing tests, so
+  it needs approval.
+  _Refs:_ `apps/web/src/lib/abuse/daily-cap.test.ts`, `apps/web/src/lib/draping/crops.test.ts`,
+  `vitest.config.ts`, `backlog-26` triage · _Status:_ open — found 2026-12-31
 
 - **[BL-54] TikTok's in-app browser is untested against the bot check** — Instagram's passed on
   2026-10-17 (camera, analysis and report email on an iPhone, no 403). TikTok shows no tappable bio
@@ -153,7 +161,7 @@ fold items in.
   `$session_entry_url`, which would repeat them on every event of the visit.
   _Refs:_ `apps/web/src/lib/mcp/result.ts` (`PLUGIN_LINK`), `openspec/specs/chat-plugin/spec.md`,
   `capture-flow` · _Status:_ deferred — until about 20 people have opened `/analyze` with
-  `utm_source=chat-plugin`; 2 since 2026-10-13 (Oleg's call, backlog-23 triage; still 2 on 2026-12-30)
+  `utm_source=chat-plugin`; 2 since 2026-10-13 (Oleg's call, backlog-23 triage; still 2 on 2026-12-31)
 
 - **[BL-33] Rate-limit `/api/mcp`** — the endpoint is public and unauthenticated; a call is pure
   computation, so no limit ships. A plain per-IP Vercel firewall rule is the wrong fix now that both
