@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { EvalPhoto, Season } from "./manifest.ts";
-import { metricsOf, type PhotoOutcome, type Problem } from "./metrics.ts";
+import { metricsOf, type PhotoOutcome, type Problem, PROBLEMS } from "./metrics.ts";
 
 let n = 0;
 /** One photo's outcome: a season for a pass, or a problem. */
@@ -15,7 +15,7 @@ function photo(
   extra: Partial<EvalPhoto> & { variants?: PhotoOutcome["variants"] } = {},
 ): PhotoOutcome {
   const { variants = [], ...fields } = extra;
-  const passed = !["no-face", "dark", "tint", "filter", "several-faces"].includes(got);
+  const passed = !PROBLEMS.includes(got as Problem);
   return {
     photo: { file: `${person}/${n++}.jpg`, person, season: label, light: "daylight", ...fields },
     problem: passed ? null : (got as Problem),
@@ -124,6 +124,16 @@ describe("the photo check", () => {
       "several-faces": 1,
     });
     expect(out.metrics.passRate).toBe(0.5);
+  });
+
+  /** {@link openspec/specs/analysis-eval/spec.md#requirement-the-photo-check-is-measured-both-ways} */
+  it("counts a usable photo rejected as a small face", () => {
+    const out = metricsOf([
+      photo("p01", "true-autumn", "small-face"),
+      photo("p01", "true-autumn", "true-autumn"),
+    ]);
+    expect(out.metrics.falseRejectRate).toBe(0.5);
+    expect(out.metrics.falseRejects["small-face"]).toBe(1);
   });
 
   /** {@link openspec/specs/analysis-eval/spec.md#requirement-the-photo-check-is-measured-both-ways} */
