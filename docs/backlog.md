@@ -122,12 +122,13 @@ fold items in.
   _Refs:_ `apps/web/src/lib/abuse/daily-cap.test.ts`, `apps/web/src/lib/draping/crops.test.ts`,
   `vitest.config.ts`, `backlog-26` triage · _Status:_ open — found 2026-12-31
 
-- **[BL-136] The outline e2e test gives real models 5 s to load** — `sentParts` uploads a photo and
-  waits for "Question 1 of 4" with Playwright's default 5 s, while the page downloads MediaPipe's wasm
-  and models from the network. Once it was still on "Checking your photo" at 5 s; the local retry
-  passed, but CI does not retry. Give that wait a longer limit, as the test's later 20 s poll has; it
-  edits an existing test, so it needs approval.
-  _Refs:_ `e2e/analysis-flow.spec.ts` (`sentParts`), `backlog-26` · _Status:_ open — found 2026-12-31
+- **[BL-136] E2e tests give real models 5 s to load** — several tests upload the real face photo and
+  wait for "Question 1 of 4" with Playwright's default 5 s, while the page downloads MediaPipe's wasm
+  and models from the network. Once `sentParts` was still on "Checking your photo" at 5 s; the local
+  retry passed, but CI does not retry. Give every such wait the 30 s two tests of
+  `analysis-flow.spec.ts` already have; it edits existing tests, so it needs approval.
+  _Refs:_ `e2e/analysis-flow.spec.ts` (`sentParts` and three more waits), `e2e/funnel.spec.ts`,
+  `e2e/report-delivery.spec.ts`, `backlog-26` · _Status:_ open — found 2026-12-31
 
 - **[BL-54] TikTok's in-app browser is untested against the bot check** — Instagram's passed on
   2026-10-17 (camera, analysis and report email on an iPhone, no 403). TikTok shows no tappable bio
