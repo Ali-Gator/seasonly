@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-139**
+_Next id:_ **BL-144**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -96,21 +96,20 @@ fold items in.
   requirement "Eye whites that cannot be measured do not reject a photo".
   _Refs:_ `packages/analysis/src/sampling/index.ts`, `openspec/changes/archive/*-backlog-1/design.md` · _Status:_ deferred —
   until about 50 production `photo_checked` events (PostHog, excluding preview hosts and Oleg's own
-  sessions) reach the eye-white step after the backlog-1 deploy; 39 so far from 19
-  people, 0 null. Counted on host `seasonly.me` only: Oleg's own sessions cannot be told apart, so
-  39 is an upper bound (backlog-26 triage, 2026-12-31)
+  sessions) reach the eye-white step after the backlog-1 deploy; 42 so far from at most
+  20 people, 0 null. Counted on host `seasonly.me` only: Oleg's own sessions cannot be told apart, so
+  42 is an upper bound (backlog-28 triage, 2027-01-01)
 
 ## Privacy
 
-- **[BL-138] `/how-it-works` says nothing is uploaded before the quiz ends** — "Nothing is uploaded
-  until the photo passes the check and you finish the quiz" is true of the photo, but `photo_checked`
-  sends PostHog the skin and eye-white colors measured from it right after the check. Say that no
-  part of the photo is uploaded before then. It changes approved copy and edits an existing test, so
-  it needs approval.
-  _Refs:_ `apps/web/src/app/(site)/how-it-works/page.tsx`, `apps/web/src/lib/site-content/content.test.tsx`,
-  `apps/web/src/lib/capture/events.ts`, `backlog-27` (design.md, Decision 6) · _Status:_ open — found 2027-01-01
-
 ## Code quality
+
+- **[BL-143] Sentry's own sends are timed and stored as traces** — the server's custom fetch transport
+  is not excluded from tracing, so each report it sends makes a span of its own: about 115,000 of the
+  project's 30-day spans, estimated from samples, against a free allowance of 5 million. Wrap the
+  transport's `fetch` in `suppressTracing`, as Sentry's own Node transport does.
+  _Refs:_ `apps/web/sentry.server.config.ts` (`makeFetchTransport`) · _Status:_ open — found in
+  backlog-28 triage, 2027-01-01
 
 ## Testing
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Takes a person from the photo guide to a usable face crop on `/analyze`. The capability runs the photo check on the device, asks for a retake with the right tip, and offers a quiz-only path when photos keep failing. It uploads nothing until the quiz is finished.
+Takes a person from the photo guide to a usable face crop on `/analyze`. The capability runs the photo check on the device, asks for a retake with the right tip, and offers a quiz-only path when photos keep failing. It uploads no part of the photo until the quiz is finished.
 
 ## Public Interface
 
@@ -182,7 +182,7 @@ A checked photo's type SHALL carry its traits and its face crop exactly when it 
 #### Scenario: A photo with no face
 
 - **WHEN** a photo with no face is uploaded
-- **THEN** the retake screen shows "No face found" and the no-face retake tip, and no request leaves the browser
+- **THEN** the retake screen shows "No face found" and the no-face retake tip, and no request has gone to the analyze route
 
 #### Scenario: A photo taken from too far away
 
@@ -304,7 +304,7 @@ It SHALL NOT carry pixels, the image, the landmarks or the crop. With PostHog of
 
 ### Requirement: Nothing leaves the device before the quiz is finished
 
-The photo, its face crop, the crop's outline and its traits SHALL NOT be sent anywhere before the person answers the quiz's last question. They SHALL be sent only with the analyze request. A person who leaves the flow before that sends nothing, whether by Back, by closing the page or by reloading it. The full photo SHALL never be sent.
+The photo, its face crop, the crop's outline and its traits SHALL NOT be sent anywhere before the person answers the quiz's last question. They SHALL be sent only with the analyze request. A person who leaves the flow before that sends none of them, whether by Back, by closing the page or by reloading it. What does leave earlier is analytics, never the photo: the photo check's event, with colors measured from the photo ("Each photo check is reported without photo data"), and the taps on the quiz's answers. The full photo SHALL never be sent.
 
 #### Scenario: Leaving during the quiz
 
@@ -396,7 +396,7 @@ When the flow moves to a new step, focus SHALL move to that step's main heading,
 
 ### Requirement: Answers from the quiz page skip the quiz
 
-`/analyze` SHALL accept the quiz page's four answers in its address as `veins`, `jewelry`, `sun` and `hair` query parameters. When all four are present and each is a value the core accepts for its question (`unsure` included), the flow SHALL keep them as the person's answers and treat the quiz as done: it opens on the photo guide as usual, and once a photo passes the check, or the person continues with the quiz only after two failed checks, the analysis SHALL run with those answers without showing the quiz. When any of the four is missing or not accepted, the flow SHALL ignore all four and run as if none were given. Either way, once the flow has opened, the address SHALL drop the four parameters and keep the path, every other query parameter and the hash, as it does for `start`; a reload then starts at the photo guide with no answers. Next's router SHALL then hold that same address, as it does for `start`, and syncing it SHALL NOT discard a link tap, whether the answers were kept or ignored. Nothing SHALL be sent before the photo passes or the quiz-only path is chosen, as "Nothing leaves the device before the quiz is finished" requires.
+`/analyze` SHALL accept the quiz page's four answers in its address as `veins`, `jewelry`, `sun` and `hair` query parameters. When all four are present and each is a value the core accepts for its question (`unsure` included), the flow SHALL keep them as the person's answers and treat the quiz as done: it opens on the photo guide as usual, and once a photo passes the check, or the person continues with the quiz only after two failed checks, the analysis SHALL run with those answers without showing the quiz. When any of the four is missing or not accepted, the flow SHALL ignore all four and run as if none were given. Either way, once the flow has opened, the address SHALL drop the four parameters and keep the path, every other query parameter and the hash, as it does for `start`; a reload then starts at the photo guide with no answers. Next's router SHALL then hold that same address, as it does for `start`, and syncing it SHALL NOT discard a link tap, whether the answers were kept or ignored. No part of the photo and no analyze request SHALL be sent before the photo passes or the quiz-only path is chosen. Analytics may leave earlier, as "Nothing leaves the device before the quiz is finished" says.
 
 #### Scenario: Opening with the quiz page's answers
 

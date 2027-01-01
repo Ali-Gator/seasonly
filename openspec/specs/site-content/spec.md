@@ -179,6 +179,8 @@ The FAQ answer to "Why was my photo rejected?" SHALL name each of those reasons,
 
 Where the page says when the face crop is uploaded, it SHALL say: after the photo passes the check and the quiz is finished. It SHALL NOT mention an agreement step, since the flow has none.
 
+The note under "Only a crop of your face is uploaded" SHALL speak of the photo only, in the words of canvas v98 board HowItWorks: "The rest of your photo never leaves your phone. No part of the photo is uploaded until it passes the check and you finish the quiz." It SHALL NOT say that nothing is uploaded before then, since the photo check's event carries colors measured from the photo (capture-flow, "Each photo check is reported without photo data"). It SHALL NOT say that the background stays on the phone, since the crop keeps a margin around the face.
+
 The FAQ answer to "What happens to my photo?" SHALL be, in the words of canvas v55 board HowItWorks: "Only a crop of your face is uploaded, after the photo passes the check and you finish the quiz. We delete our copy within 24 hours. Google may keep one up to 90 days for abuse checks. We keep your report, not your photo."
 
 #### Scenario: All five rejections
@@ -205,6 +207,11 @@ The FAQ answer to "What happens to my photo?" SHALL be, in the words of canvas v
 
 - **WHEN** `/how-it-works` is rendered
 - **THEN** the answer to "What happens to my photo?" says "We delete our copy within 24 hours. Google may keep one up to 90 days for abuse checks." and holds no "It is deleted within 24 hours"
+
+#### Scenario: The upload note speaks of the photo only
+
+- **WHEN** `/how-it-works` is rendered
+- **THEN** the note reads "The rest of your photo never leaves your phone. No part of the photo is uploaded until it passes the check and you finish the quiz.", and the page holds neither "Nothing is uploaded until" nor "The background and the rest of the photo"
 
 ### Requirement: The sample report is static and sends nothing
 

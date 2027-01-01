@@ -15,7 +15,7 @@ Both use `pageMetadata` from `lib/site/routes.ts` (`ready: true`) and the layout
 
 ## Behavior
 
-The text was drafted from the migrations, the vision call (`lib/report-text/index.ts`), `lib/capture/mediapipe.ts`, a recorded network capture of a photo analysis, the email step and a report page on a preview (2026-10-10), and each service's own retention docs, and approved by the user on 2026-10-10 (draft: https://claude.ai/artifact/Hio6CA23jzRxKPr9q83uLH). The operator is "an individual in Bulgaria"; the governing law is Bulgaria's; the contact is `care@seasonly.me`; the minimum age is 16. The legal check was the user's own review (no outside reviewer, recorded 2026-10-10). On 2026-10-12 (`t11-no-consent-step`) the user approved the new basis for the face crop on `/privacy` (the analysis asked for, not a consent screen) and the face-crop sentence in `/terms`; both pages' "Last updated" became October 12, 2026. On 2026-10-30 (`backlog-17`) the user approved naming himself on both pages, the operator being "an individual in Bulgaria, Oleg Gordienov", after OpenAI could not confirm who owns the brand; both dates became October 30, 2026. On 2027-01-01 (`backlog-27`) the user approved the PostHog row that names what PostHog receives; only `/privacy`'s date moved, to January 1, 2027.
+The text was drafted from the migrations, the vision call (`lib/report-text/index.ts`), `lib/capture/mediapipe.ts`, a recorded network capture of a photo analysis, the email step and a report page on a preview (2026-10-10), and each service's own retention docs, and approved by the user on 2026-10-10 (draft: https://claude.ai/artifact/Hio6CA23jzRxKPr9q83uLH). The operator is "an individual in Bulgaria"; the governing law is Bulgaria's; the contact is `care@seasonly.me`; the minimum age is 16. The legal check was the user's own review (no outside reviewer, recorded 2026-10-10). On 2026-10-12 (`t11-no-consent-step`) the user approved the new basis for the face crop on `/privacy` (the analysis asked for, not a consent screen) and the face-crop sentence in `/terms`; both pages' "Last updated" became October 12, 2026. On 2026-10-30 (`backlog-17`) the user approved naming himself on both pages, the operator being "an individual in Bulgaria, Oleg Gordienov", after OpenAI could not confirm who owns the brand; both dates became October 30, 2026. On 2027-01-01 (`backlog-27`) the user approved the PostHog row that names what PostHog receives; only `/privacy`'s date moved, to January 1, 2027. On 2027-01-01 (`backlog-28`) the user approved the Sentry row that names its timings and what they carry, and the sentence about skipping the photo; `/privacy`'s date stayed January 1, 2027.
 
 Retention stated per service: Vercel request logs 1 hour (Hobby); AI Gateway keeps nothing, Google up to 90 days for abuse checks (Vertex's documented maximum; the Gemini API says "a limited period"); Resend 30 days; PostHog up to 7 years; Sentry 30 days (free plan); jsDelivr aggregated within hours; Google Cloud Storage and the MediaPipe usage log under Google's privacy policy.
 
@@ -39,6 +39,8 @@ Retention stated per service: Vercel request logs 1 hour (Hobby); AI Gateway kee
 
 It SHALL say that the report link is the only key to a report. Anyone holding the link can open the report, can fetch the face crop while it is kept, and can read the address shown after Premium is tapped.
 
+It SHALL say that without a photo there is no face crop to store. It SHALL NOT say that only the report is stored then, since an email address and the Premium record are stored for any report.
+
 It SHALL say that the full photo never leaves the device. It SHALL say that face landmarks are found on the device and are never used to identify anyone. It SHALL say that neither Seasonly nor the AI provider uses the crop to train models.
 
 #### Scenario: Reading the stored items
@@ -51,6 +53,11 @@ It SHALL say that the full photo never leaves the device. It SHALL say that face
 - **WHEN** a person reads `/privacy`
 - **THEN** it says that anyone holding the report link can open the report, fetch the crop while it is kept and see the address after Premium is tapped
 
+#### Scenario: Skipping the photo
+
+- **WHEN** a person reads what is stored on `/privacy`
+- **THEN** it says "If you skip the photo, there is no face crop to store.", and it does not say that only the report is stored
+
 ### Requirement: The privacy policy names every service that receives data
 
 `/privacy` SHALL name every outside service that receives data from a visit, and what it receives:
@@ -60,7 +67,7 @@ It SHALL say that the full photo never leaves the device. It SHALL say that face
 - Google, through Vercel AI Gateway: the face crop, the season, the measured traits and the quiz answers, for the report text (a quiz-only analysis sends nothing). Google does not train on them, but may keep them for a limited time to monitor abuse;
 - Resend: the address and the report email;
 - PostHog, EU: anonymous steps through the site, including the quiz answers, the photo check's outcome, the skin and eye-white colors measured from the photo, and the season; also the site or link the person came from, the browser, the device and the approximate location, worked out from the IP address. Report ids are masked, and it gets no email address. It sets a first-party cookie;
-- Sentry, Germany: error reports, which can include a report id;
+- Sentry, Germany: error reports, and timings of about one in ten page loads and taps, with the page address, the browser, the device, the IP address and the approximate location. They can include a report id or the quiz answers;
 - jsDelivr and Google Cloud Storage: the browser downloads the face-detection code and model from them, so they see the visitor's IP address.
 - Google, through the face-detection code: MediaPipe sends Google a usage log from the browser (which task ran and how long it took, never the photo), so Google sees the visitor's IP address. MediaPipe offers no switch to turn it off.
 
@@ -84,6 +91,11 @@ A service that receives data and is missing from the list is a defect in the pag
 
 - **WHEN** a person reads the PostHog row of `/privacy`
 - **THEN** it names the quiz answers, the photo check's outcome, the skin and eye-white colors measured from the photo, the season, the site or link the person came from, the browser, the device and the approximate location worked out from the IP address, and says that report ids are hidden and no email address is sent
+
+#### Scenario: What Sentry receives
+
+- **WHEN** a person reads the Sentry row of `/privacy`
+- **THEN** it names error reports and timings of about one in ten page loads and taps, the page address, the browser, the device, the IP address and the approximate location, and says that they can include a report id or the quiz answers
 
 ### Requirement: The privacy policy says who runs Seasonly and how to use one's rights
 

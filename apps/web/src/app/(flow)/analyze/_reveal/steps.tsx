@@ -59,7 +59,8 @@ export function Analyzing({ cropUrl }: { cropUrl: string | null }) {
         </p>
       </div>
       <ol className="flex flex-col gap-(--space-3)">
-        {lines.map(([text, state]) => (
+        {/* Without a photo, the first two lines would claim work nobody did. */}
+        {lines.slice(cropUrl ? 0 : 2).map(([text, state]) => (
           <li
             key={text}
             aria-current={state === "current" ? "step" : undefined}

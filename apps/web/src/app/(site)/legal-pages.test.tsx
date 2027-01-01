@@ -40,6 +40,12 @@ describe("/privacy", () => {
     expect(privacy).toMatch(/Neither we nor Google use your photo to train AI models/);
   });
 
+  /** {@link openspec/specs/legal-pages/spec.md#scenario-skipping-the-photo} */
+  it("says that skipping the photo leaves no face crop, not that only the report is stored", () => {
+    expect(privacy).toContain("If you skip the photo, there is no face crop to store.");
+    expect(privacy).not.toContain("we store only your report");
+  });
+
   /** {@link openspec/specs/legal-pages/spec.md#scenario-the-report-link} */
   it("says the report link is the only key and what anyone holding it can see", () => {
     expect(privacy).toContain("Its link is the only key to it.");
@@ -91,6 +97,23 @@ describe("/privacy", () => {
       "your approximate location, worked out from your IP address",
       "Report ids are hidden",
       "it gets no email address",
+    ]) {
+      expect(row).toContain(item);
+    }
+  });
+
+  /** {@link openspec/specs/legal-pages/spec.md#scenario-what-sentry-receives} */
+  it("says what Sentry receives, in its own row", () => {
+    const row = text(privacyHtml.match(/<dt[^>]*>Sentry, Germany<\/dt>[\s\S]*?<\/dd>/)?.[0] ?? "");
+    for (const item of [
+      "Error reports",
+      "timings of about one in ten page loads and taps",
+      "the page address",
+      "your browser",
+      "your device",
+      "your IP address",
+      "your approximate location",
+      "can include a report id or your quiz answers",
     ]) {
       expect(row).toContain(item);
     }
