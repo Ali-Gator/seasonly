@@ -26,7 +26,7 @@ const SERVICES: [service: string, gets: string, kept: string][] = [
   ],
   [
     "PostHog, EU",
-    "Anonymous steps through the site, including your quiz answers, your photo check's outcome and your season. Also the site or link you came from, your browser, your device and your approximate location, worked out from your IP address. Report ids are hidden, and it gets no email address. It sets one first-party cookie.",
+    "Anonymous steps through the site, including your quiz answers, your photo check's outcome, the skin and eye-white colors measured from your photo, and your season. Also the site or link you came from, your browser, your device and your approximate location, worked out from your IP address. Report ids are hidden, and it gets no email address. It sets one first-party cookie.",
     "up to 7 years.",
   ],
   [

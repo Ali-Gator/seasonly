@@ -23,7 +23,7 @@ In `SERVICES`, `apps/web/src/app/(site)/privacy/page.tsx`, the second field of t
 
 - **Quiz answers.** Automatic click capture records the option tapped: 383 events from 18 people on `/analyze` and 116 from 8 people on `/color-analysis-quiz` since 2026-10-12. Two more ways exist in the code with no production event so far: the quiz page's hand-off address (`/analyze?veins=…`), which the `analytics` spec describes, and `quiz_no_result`, which carries `answers` on purpose.
 - **Season:** `analysis_result` carries it.
-- **Photo check's outcome:** `photo_checked` carries the problem, the face width and count, the source and the outline's outcome. Never the photo.
+- **Photo check's outcome:** `photo_checked` carries the problem, the face width and count, the source, the outline's outcome, and the skin and eye-white colors measured from the photo, as Lab numbers (`skin_lab`, `eye_white_lab`). Never the photo.
 - **Where the visitor came from:** the referring site and campaign tags such as `utm_source`. 161 of 521 page views carry an outside site. The report ids in them are masked.
 - **Browser, device, system and approximate location:** PostHog adds them to events, the location down to city and postal code.
 
@@ -83,12 +83,12 @@ The user finished the third chat; their screenshot shows the card, not the steps
 
 ## Design
 
-**BL-137, MVP canvas version 93** (1798809673-2284), edited in place by the agent: boards "20 Legal page · /privacy and /terms" at 375 (`Legal.dc.html`) and 1280 (`Legal-1280.dc.html`), light, the PostHog row only.
+**BL-137, MVP canvas version 95** (1798810717-09bb), edited in place by the agent: boards "20 Legal page · /privacy and /terms" at 375 (`Legal.dc.html`) and 1280 (`Legal-1280.dc.html`), light, the PostHog row only.
 
-- **Gets:** Anonymous steps through the site, including your quiz answers, your photo check's outcome and your season. Also the site or link you came from, your browser, your device and your approximate location, worked out from your IP address. Report ids are hidden, and it gets no email address. It sets one first-party cookie.
+- **Gets:** Anonymous steps through the site, including your quiz answers, your photo check's outcome, the skin and eye-white colors measured from your photo, and your season. Also the site or link you came from, your browser, your device and your approximate location, worked out from your IP address. Report ids are hidden, and it gets no email address. It sets one first-party cookie.
 - **Kept:** up to 7 years.
 
-**Approved:** Oleg, 2027-01-01, through the wording in Decision 2
+**Approved:** Oleg, 2027-01-01, through the wording in Decisions 2 and 6
 
 ## Decisions
 
@@ -125,3 +125,10 @@ The user finished the third chat; their screenshot shows the card, not the steps
 - **Options:** the agent runs it in the user's Chrome; the user runs it; drop the item; leave it parked.
 - **Recommendation:** the agent runs it.
 - **Answer:** the agent runs it (user, 2027-01-01). The user swapped the connector and finished the third chat.
+
+### Decision 6: BL-137, the colors measured from the photo
+
+- **Found by:** the review of the finished branch. `photo_checked` also carries `skin_lab` and `eye_white_lab`; the list above missed them, so the wording of Decision 2 left them out.
+- **Options:** name them in the row; stop sending them, which edits an existing test and takes the data BL-51 waits for; ship the wording of Decision 2 and log the gap.
+- **Recommendation:** name them, since collection stays (Decision 1).
+- **Answer:** name them (user, 2027-01-01).

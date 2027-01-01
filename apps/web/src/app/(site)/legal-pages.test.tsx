@@ -83,6 +83,7 @@ describe("/privacy", () => {
     for (const item of [
       "your quiz answers",
       "your photo check's outcome",
+      "the skin and eye-white colors measured from your photo",
       "your season",
       "the site or link you came from",
       "your browser",
