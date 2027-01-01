@@ -102,40 +102,9 @@ fold items in.
 
 ## Privacy
 
-- **[BL-137] `/privacy` leaves out much of what PostHog receives** — the PostHog row says "anonymous
-  steps", but PostHog also gets the quiz answers (from clicks on the options), the photo check's
-  outcome, the season, the site or link the person came from, and the browser, device and approximate
-  location. Name them in the row; what
-  is collected stays as it is (Oleg, 2027-01-01).
-  _Refs:_ `apps/web/src/app/(site)/privacy/page.tsx`, `openspec/specs/legal-pages/spec.md`,
-  `backlog-27` triage · _Status:_ open — found 2027-01-01
-
-- **[BL-104] Tune the 3 s person-segmenter wait** — `outline()` gives up after a fixed 3 s. Once
-  `photo_checked` carries the outline outcome and time (BL-68), set the wait from the late rate and
-  the made-time spread.
-  _Refs:_ `apps/web/src/lib/capture/photo.ts` · _Status:_ open — to be closed with the wait kept at 3 s:
-  28 of 28 production passes on host `seasonly.me` were `made`, 27 of them within 152 ms and one in
-  2,044 ms (Oleg, backlog-27 triage, 2027-01-01)
-
 ## Code quality
 
 ## Testing
-
-- **[BL-135] Database tests time out on a busy machine** — the tests that start PGlite, a Postgres in
-  WebAssembly, take 2.6 to 8.4 s each at a load average of 34 on 8 cores, and two passed the 15 s
-  `testTimeout` in a full run, so the hook refused a docs-only commit. Both pass alone. Start one
-  database per file, or give these tests a longer limit of their own; either edits existing tests, so
-  it needs approval.
-  _Refs:_ `apps/web/src/lib/abuse/daily-cap.test.ts`, `apps/web/src/lib/draping/crops.test.ts`,
-  `vitest.config.ts`, `backlog-26` triage · _Status:_ open — found 2026-12-31
-
-- **[BL-136] E2e tests give real models 5 s to load** — several tests upload the real face photo and
-  wait for "Question 1 of 4" with Playwright's default 5 s, while the page downloads MediaPipe's wasm
-  and models from the network. Once `sentParts` was still on "Checking your photo" at 5 s; the local
-  retry passed, but CI does not retry. Give every such wait the 30 s two tests of
-  `analysis-flow.spec.ts` already have; it edits existing tests, so it needs approval.
-  _Refs:_ `e2e/analysis-flow.spec.ts` (`sentParts` and three more waits), `e2e/funnel.spec.ts`,
-  `e2e/report-delivery.spec.ts`, `backlog-26` · _Status:_ open — found 2026-12-31
 
 - **[BL-54] TikTok's in-app browser is untested against the bot check** — Instagram's passed on
   2026-10-17 (camera, analysis and report email on an iPhone, no 403). TikTok shows no tappable bio
@@ -166,13 +135,3 @@ fold items in.
   sign of it on 2027-01-01: Sentry traces, scaled up from samples, show about 630 requests in 14 days,
   60 to 160 a day, with a p95 of 77 ms. Sentry is the source to read; the Vercel connection has no
   observability or firewall access (backlog-27 triage)
-
-- **[BL-34] Claude calls the plugin only after a per-chat "Use"** — in claude.ai, a first prompt
-  makes Claude search the connector directory, offer a "Use" button and answer from its own
-  knowledge; once the user clicks "Use", later prompts call `find_season_family` directly. Host
-  behavior for custom connectors (host check 6.3, 2026-10-11; it did not change with "Tools already
-  loaded"). Re-check with the listed connector, and sharpen the tool description only if it still
-  skips the call.
-  _Refs:_ `openspec/specs/chat-plugin/spec.md`, `docs/chat-plugin-listing.md` · _Status:_ open — to be
-  closed: on 2027-01-01, with the listed connector in Oleg's account, a fresh chat for each of three
-  prompts ended in a Seasonly card (backlog-27 triage)

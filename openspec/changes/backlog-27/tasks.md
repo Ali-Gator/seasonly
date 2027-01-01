@@ -13,8 +13,8 @@
 
 ## 3. Verify, delete, review, archive, ship
 
-- [ ] 3.1 `pnpm fix`, `pnpm test`, `pnpm test:eval`. No input of the eval changes, so `results.json` must not be stale; if it is, find out why before `pnpm eval:run`
-- [ ] 3.2 In the local app, `/privacy` at 375 and 1280 shows the row as on the two "20 Legal page" boards
-- [ ] 3.3 Delete the bullets BL-34, BL-104, BL-135, BL-136 and BL-137 from `docs/backlog.md`
+- [x] 3.1 `pnpm fix`, `pnpm test`, `pnpm test:eval`. No input of the eval changes, so `results.json` must not be stale; if it is, find out why before `pnpm eval:run`
+- [x] 3.2 In the local app, `/privacy` at 375 and 1280 shows the row as on the two "20 Legal page" boards
+- [x] 3.3 Delete the bullets BL-34, BL-104, BL-135, BL-136 and BL-137 from `docs/backlog.md`
 - [ ] 3.4 `/code-review high` in a fresh subagent; fix, log the rest as new BL items
 - [ ] 3.5 Archive (`/opsx:archive` flow, no Tracker), preflight, push, PR, auto-merge with a merge commit
