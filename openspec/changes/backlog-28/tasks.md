@@ -23,5 +23,5 @@ Every text is in design.md, "Design", and is copied word for word.
 - [x] 3.1 `pnpm fix`, `pnpm test`, `pnpm test:eval`. No input of the eval changes, so `results.json` must not be stale; if it is, find out why before `pnpm eval:run`
 - [x] 3.2 In the local app at 375: the note on `/how-it-works`, the Sentry row on `/privacy` and the FAQ on `/color-analysis-quiz` read as on canvas version 98, the last two at 1280 too. The analyzing step without a photo matches board 07b
 - [x] 3.3 Delete the bullets BL-138, BL-139, BL-140, BL-141 and BL-142 from `docs/backlog.md`
-- [ ] 3.4 `/code-review high` in a fresh subagent; fix, log the rest as new BL items
-- [ ] 3.5 Archive (`/opsx:archive` flow, no Tracker), preflight, push, PR, auto-merge with a merge commit
+- [x] 3.4 `/code-review high` in a fresh subagent; fix, log the rest as new BL items
+- [x] 3.5 Archive (`/opsx:archive` flow, no Tracker), preflight, push, PR, auto-merge with a merge commit

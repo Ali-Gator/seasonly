@@ -26,12 +26,8 @@ export function Analyzing({ cropUrl }: { cropUrl: string | null }) {
   const percent = Math.round(90 * (1 - Math.exp(-elapsed / 7)));
   const left = ESTIMATE_S - elapsed;
   const lines: [string, "done" | "current" | "next"][] = [
-    ...(cropUrl
-      ? ([
-          ["Checked the light in your photo", "done"],
-          ["Found your skin, eye and hair colors", "done"],
-        ] as [string, "done"][])
-      : []),
+    ["Checked the light in your photo", "done"],
+    ["Found your skin, eye and hair colors", "done"],
     ["Weighing your quiz answers", elapsed < ESTIMATE_S / 2 ? "current" : "done"],
     ["Matching you to a season", elapsed < ESTIMATE_S / 2 ? "next" : "current"],
   ];
@@ -63,7 +59,8 @@ export function Analyzing({ cropUrl }: { cropUrl: string | null }) {
         </p>
       </div>
       <ol className="flex flex-col gap-(--space-3)">
-        {lines.map(([text, state]) => (
+        {/* Without a photo, the first two lines would claim work nobody did. */}
+        {lines.slice(cropUrl ? 0 : 2).map(([text, state]) => (
           <li
             key={text}
             aria-current={state === "current" ? "step" : undefined}

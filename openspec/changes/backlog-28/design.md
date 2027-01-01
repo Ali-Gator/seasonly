@@ -24,6 +24,8 @@ In `apps/web/src/app/(site)/how-it-works/page.tsx`, the body of the "Only a crop
 
 The same claim in the `capture-flow` spec is corrected by the delta: a person who leaves early sends none of the photo's parts, and a photo with no face sends nothing to the analyze route. The code and the tests already say exactly that, so neither changes. The requirement keeps its title, "Nothing leaves the device before the quiz is finished", because `flow-state.test.ts` cites its anchor.
 
+The review found the same claim twice more in `capture-flow`: in "Answers from the quiz page skip the quiz", corrected by the delta, and in the Purpose, which archive leaves alone, corrected in the permanent spec.
+
 **Correction to the bullet:** "right after the check" holds for photos that fail it too, and the bullet does not name the background.
 
 ### BL-139: the Sentry row says what Sentry receives
