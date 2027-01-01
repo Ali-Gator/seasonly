@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-138**
+_Next id:_ **BL-139**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -101,6 +101,14 @@ fold items in.
   39 is an upper bound (backlog-26 triage, 2026-12-31)
 
 ## Privacy
+
+- **[BL-138] `/how-it-works` says nothing is uploaded before the quiz ends** — "Nothing is uploaded
+  until the photo passes the check and you finish the quiz" is true of the photo, but `photo_checked`
+  sends PostHog the skin and eye-white colors measured from it right after the check. Say that no
+  part of the photo is uploaded before then. It changes approved copy and edits an existing test, so
+  it needs approval.
+  _Refs:_ `apps/web/src/app/(site)/how-it-works/page.tsx`, `apps/web/src/lib/site-content/content.test.tsx`,
+  `apps/web/src/lib/capture/events.ts`, `backlog-27` (design.md, Decision 6) · _Status:_ open — found 2027-01-01
 
 ## Code quality
 
