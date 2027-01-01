@@ -40,6 +40,12 @@ describe("/privacy", () => {
     expect(privacy).toMatch(/Neither we nor Google use your photo to train AI models/);
   });
 
+  /** {@link openspec/specs/legal-pages/spec.md#scenario-skipping-the-photo} */
+  it("says that skipping the photo leaves no face crop, not that only the report is stored", () => {
+    expect(privacy).toContain("If you skip the photo, there is no face crop to store.");
+    expect(privacy).not.toContain("we store only your report");
+  });
+
   /** {@link openspec/specs/legal-pages/spec.md#scenario-the-report-link} */
   it("says the report link is the only key and what anyone holding it can see", () => {
     expect(privacy).toContain("Its link is the only key to it.");

@@ -92,7 +92,7 @@ export default function Page() {
             A note that you tapped Premium, if you did. We keep it until you ask us to delete it.
           </li>
         </ul>
-        <p>If you skip the photo, we store only your report.</p>
+        <p>If you skip the photo, there is no face crop to store.</p>
       </section>
 
       <section className="flex flex-col gap-(--space-3)">
