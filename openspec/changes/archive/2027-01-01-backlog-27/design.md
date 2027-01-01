@@ -83,7 +83,7 @@ The user finished the third chat; their screenshot shows the card, not the steps
 
 ## Design
 
-**BL-137, MVP canvas version 95** (1798810717-09bb), edited in place by the agent: boards "20 Legal page · /privacy and /terms" at 375 (`Legal.dc.html`) and 1280 (`Legal-1280.dc.html`), light, the PostHog row only.
+**BL-137, MVP canvas version 96** (1798810912-9d3f), edited in place by the agent: boards "20 Legal page · /privacy and /terms" at 375 (`Legal.dc.html`) and 1280 (`Legal-1280.dc.html`), light, the PostHog row only.
 
 - **Gets:** Anonymous steps through the site, including your quiz answers, your photo check's outcome, the skin and eye-white colors measured from your photo, and your season. Also the site or link you came from, your browser, your device and your approximate location, worked out from your IP address. Report ids are hidden, and it gets no email address. It sets one first-party cookie.
 - **Kept:** up to 7 years.
