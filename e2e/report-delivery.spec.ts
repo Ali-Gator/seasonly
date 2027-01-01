@@ -40,7 +40,10 @@ async function toReveal(page: Page, reportId: string | null) {
   await upload.setInputFiles(FACE);
   const answers = ["Green or olive", "Gold", "Tans easily, rarely burns", "Medium or light brown"];
   for (const [i, label] of answers.entries()) {
-    await expect(page.getByText(`Question ${i + 1} of 4`)).toBeVisible();
+    // The first question waits for the real face models.
+    await expect(page.getByText(`Question ${i + 1} of 4`)).toBeVisible(
+      i === 0 ? { timeout: 30_000 } : undefined,
+    );
     await page.getByText(label, { exact: true }).click();
   }
   await page.getByRole("button", { name: "See my result" }).click();
