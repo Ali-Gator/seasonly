@@ -15,7 +15,7 @@ Both use `pageMetadata` from `lib/site/routes.ts` (`ready: true`) and the layout
 
 ## Behavior
 
-The text was drafted from the migrations, the vision call (`lib/report-text/index.ts`), `lib/capture/mediapipe.ts`, a recorded network capture of a photo analysis, the email step and a report page on a preview (2026-10-10), and each service's own retention docs, and approved by the user on 2026-10-10 (draft: https://claude.ai/artifact/Hio6CA23jzRxKPr9q83uLH). The operator is "an individual in Bulgaria"; the governing law is Bulgaria's; the contact is `care@seasonly.me`; the minimum age is 16. The legal check was the user's own review (no outside reviewer, recorded 2026-10-10). On 2026-10-12 (`t11-no-consent-step`) the user approved the new basis for the face crop on `/privacy` (the analysis asked for, not a consent screen) and the face-crop sentence in `/terms`; both pages' "Last updated" became October 12, 2026. On 2026-10-30 (`backlog-17`) the user approved naming himself on both pages, the operator being "an individual in Bulgaria, Oleg Gordienov", after OpenAI could not confirm who owns the brand; both dates became October 30, 2026.
+The text was drafted from the migrations, the vision call (`lib/report-text/index.ts`), `lib/capture/mediapipe.ts`, a recorded network capture of a photo analysis, the email step and a report page on a preview (2026-10-10), and each service's own retention docs, and approved by the user on 2026-10-10 (draft: https://claude.ai/artifact/Hio6CA23jzRxKPr9q83uLH). The operator is "an individual in Bulgaria"; the governing law is Bulgaria's; the contact is `care@seasonly.me`; the minimum age is 16. The legal check was the user's own review (no outside reviewer, recorded 2026-10-10). On 2026-10-12 (`t11-no-consent-step`) the user approved the new basis for the face crop on `/privacy` (the analysis asked for, not a consent screen) and the face-crop sentence in `/terms`; both pages' "Last updated" became October 12, 2026. On 2026-10-30 (`backlog-17`) the user approved naming himself on both pages, the operator being "an individual in Bulgaria, Oleg Gordienov", after OpenAI could not confirm who owns the brand; both dates became October 30, 2026. On 2027-01-01 (`backlog-27`) the user approved the PostHog row that names what PostHog receives; only `/privacy`'s date moved, to January 1, 2027.
 
 Retention stated per service: Vercel request logs 1 hour (Hobby); AI Gateway keeps nothing, Google up to 90 days for abuse checks (Vertex's documented maximum; the Gemini API says "a limited period"); Resend 30 days; PostHog up to 7 years; Sentry 30 days (free plan); jsDelivr aggregated within hours; Google Cloud Storage and the MediaPipe usage log under Google's privacy policy.
 
@@ -59,7 +59,7 @@ It SHALL say that the full photo never leaves the device. It SHALL say that face
 - Supabase: the database and file storage, in the EU;
 - Google, through Vercel AI Gateway: the face crop, the season, the measured traits and the quiz answers, for the report text (a quiz-only analysis sends nothing). Google does not train on them, but may keep them for a limited time to monitor abuse;
 - Resend: the address and the report email;
-- PostHog, EU: anonymous funnel events with report ids masked and no address. It sets a first-party cookie;
+- PostHog, EU: anonymous steps through the site, including the quiz answers, the photo check's outcome, the skin and eye-white colors measured from the photo, and the season; also the site or link the person came from, the browser, the device and the approximate location, worked out from the IP address. Report ids are masked, and it gets no email address. It sets a first-party cookie;
 - Sentry, Germany: error reports, which can include a report id;
 - jsDelivr and Google Cloud Storage: the browser downloads the face-detection code and model from them, so they see the visitor's IP address.
 - Google, through the face-detection code: MediaPipe sends Google a usage log from the browser (which task ran and how long it took, never the photo), so Google sees the visitor's IP address. MediaPipe offers no switch to turn it off.
@@ -79,6 +79,11 @@ A service that receives data and is missing from the list is a defect in the pag
 
 - **WHEN** a person reads `/privacy`
 - **THEN** it names Vercel, Supabase, Google, Resend, PostHog, Sentry and jsDelivr, each with what it receives and how long it keeps it
+
+#### Scenario: What PostHog receives
+
+- **WHEN** a person reads the PostHog row of `/privacy`
+- **THEN** it names the quiz answers, the photo check's outcome, the skin and eye-white colors measured from the photo, the season, the site or link the person came from, the browser, the device and the approximate location worked out from the IP address, and says that report ids are hidden and no email address is sent
 
 ### Requirement: The privacy policy says who runs Seasonly and how to use one's rights
 

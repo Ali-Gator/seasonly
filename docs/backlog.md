@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-137**
+_Next id:_ **BL-139**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -102,33 +102,17 @@ fold items in.
 
 ## Privacy
 
-- **[BL-104] Tune the 3 s person-segmenter wait** — `outline()` gives up after a fixed 3 s. Once
-  `photo_checked` carries the outline outcome and time (BL-68), set the wait from the late rate and
-  the made-time spread.
-  _Refs:_ `apps/web/src/lib/capture/photo.ts` · _Status:_ deferred — until about 50 production
-  `photo_checked` passes on host `seasonly.me` carry the outline outcome; 28 so far, all `made`,
-  27 of them within 152 ms and one in 2,044 ms. Oleg's own sessions cannot be told apart, so the
-  count includes them (backlog-26 triage, 2026-12-31)
+- **[BL-138] `/how-it-works` says nothing is uploaded before the quiz ends** — "Nothing is uploaded
+  until the photo passes the check and you finish the quiz" is true of the photo, but `photo_checked`
+  sends PostHog the skin and eye-white colors measured from it right after the check. Say that no
+  part of the photo is uploaded before then. It changes approved copy and edits an existing test, so
+  it needs approval.
+  _Refs:_ `apps/web/src/app/(site)/how-it-works/page.tsx`, `apps/web/src/lib/site-content/content.test.tsx`,
+  `apps/web/src/lib/capture/events.ts`, `backlog-27` (design.md, Decision 6) · _Status:_ open — found 2027-01-01
 
 ## Code quality
 
 ## Testing
-
-- **[BL-135] Database tests time out on a busy machine** — the tests that start PGlite, a Postgres in
-  WebAssembly, take 2.6 to 8.4 s each at a load average of 34 on 8 cores, and two passed the 15 s
-  `testTimeout` in a full run, so the hook refused a docs-only commit. Both pass alone. Start one
-  database per file, or give these tests a longer limit of their own; either edits existing tests, so
-  it needs approval.
-  _Refs:_ `apps/web/src/lib/abuse/daily-cap.test.ts`, `apps/web/src/lib/draping/crops.test.ts`,
-  `vitest.config.ts`, `backlog-26` triage · _Status:_ open — found 2026-12-31
-
-- **[BL-136] E2e tests give real models 5 s to load** — several tests upload the real face photo and
-  wait for "Question 1 of 4" with Playwright's default 5 s, while the page downloads MediaPipe's wasm
-  and models from the network. Once `sentParts` was still on "Checking your photo" at 5 s; the local
-  retry passed, but CI does not retry. Give every such wait the 30 s two tests of
-  `analysis-flow.spec.ts` already have; it edits existing tests, so it needs approval.
-  _Refs:_ `e2e/analysis-flow.spec.ts` (`sentParts` and three more waits), `e2e/funnel.spec.ts`,
-  `e2e/report-delivery.spec.ts`, `backlog-26` · _Status:_ open — found 2026-12-31
 
 - **[BL-54] TikTok's in-app browser is untested against the bot check** — Instagram's passed on
   2026-10-17 (camera, analysis and report email on an iPhone, no 403). TikTok shows no tappable bio
@@ -148,26 +132,14 @@ fold items in.
   `$session_entry_url`, which would repeat them on every event of the visit.
   _Refs:_ `apps/web/src/lib/mcp/result.ts` (`PLUGIN_LINK`), `openspec/specs/chat-plugin/spec.md`,
   `capture-flow` · _Status:_ deferred — until about 20 people have opened `/analyze` with
-  `utm_source=chat-plugin`; 2 since 2026-10-13 (Oleg's call, backlog-23 triage; still 2 on 2026-12-31)
+  `utm_source=chat-plugin`; 2 since 2026-10-13 (Oleg's call, backlog-23 triage; still 2 on 2027-01-01)
 
 - **[BL-33] Rate-limit `/api/mcp`** — the endpoint is public and unauthenticated; a call is pure
   computation, so no limit ships. A plain per-IP Vercel firewall rule is the wrong fix now that both
   listings are live: Claude's users share Anthropic's addresses and ChatGPT's share OpenAI's, and the
   Hobby plan can count only by IP or JA4. If abuse shows, block its address, or start with a high
   threshold in Log mode.
-  _Refs:_ `apps/web/src/app/api/mcp/route.ts` · _Status:_ deferred — if Vercel usage shows abuse;
-  usage could not be read on 2026-12-24, 2026-12-29 or 2026-12-30 (the Vercel connection has no observability or
-  firewall access), so this is unverified, not clean. Last count: about 15 sampled Sentry traces in 14 days,
-  before the listings (backlog-15 triage, 2026-10-19)
-
-- **[BL-34] Claude calls the plugin only after a per-chat "Use"** — in claude.ai, a first prompt
-  makes Claude search the connector directory, offer a "Use" button and answer from its own
-  knowledge; once the user clicks "Use", later prompts call `find_season_family` directly. Host
-  behavior for custom connectors (host check 6.3, 2026-10-11; it did not change with "Tools already
-  loaded"). Re-check with the listed connector, and sharpen the tool description only if it still
-  skips the call.
-  _Refs:_ `openspec/specs/chat-plugin/spec.md`, `docs/chat-plugin-listing.md` · _Status:_ gated —
-  a re-check in claude.ai with the listed connector, in Oleg's signed-in account: a fresh chat per
-  prompt, the old custom connector removed. The listing went live on 2026-12-13; no re-check is
-  recorded since (backlog-24 triage, 2026-12-29). backlog-24 shipped a sentence on when the tool
-  applies first (Oleg, 2026-12-29), so a pass cannot say whether the listing or the sentence did it
+  _Refs:_ `apps/web/src/app/api/mcp/route.ts` · _Status:_ deferred — if usage shows abuse. No
+  sign of it on 2027-01-01: Sentry traces, scaled up from samples, show about 630 requests in 14 days,
+  60 to 160 a day, with a p95 of 77 ms. Sentry is the source to read; the Vercel connection has no
+  observability or firewall access (backlog-27 triage)

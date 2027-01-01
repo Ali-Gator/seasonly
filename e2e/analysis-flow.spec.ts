@@ -57,7 +57,10 @@ test("goes from the landing to the reveal in under 30 s, spending nothing", asyn
 
   const answers = ["Green or olive", "Gold", "Tans easily, rarely burns", "Medium or light brown"];
   for (const [i, label] of answers.entries()) {
-    await expect(page.getByText(`Question ${i + 1} of 4`)).toBeVisible();
+    // The first question waits for the real face models.
+    await expect(page.getByText(`Question ${i + 1} of 4`)).toBeVisible(
+      i === 0 ? { timeout: 30_000 } : undefined,
+    );
     await page.getByText(label, { exact: true }).click();
   }
   const analyzed = page.waitForResponse(
@@ -80,6 +83,7 @@ test("goes from the landing to the reveal in under 30 s, spending nothing", asyn
 
 /** {@link openspec/specs/capture-flow/spec.md#scenario-a-photo-with-no-face} */
 test("asks for a retake of a photo with no face, sending nothing", async ({ page }) => {
+  test.setTimeout(90_000);
   const analyze: string[] = [];
   page.on("request", (r) => {
     if (r.url().includes("/api/analyze")) analyze.push(r.url());
@@ -115,7 +119,7 @@ test("Back stays inside the flow, also after a reload", async ({ page }) => {
   };
   await page.goto("/analyze");
   await upload();
-  await expect(page.getByText("Question 1 of 4")).toBeVisible();
+  await expect(page.getByText("Question 1 of 4")).toBeVisible({ timeout: 30_000 });
   expect(analyze).toEqual([]);
   // A tap moves on by itself.
   await page.getByText("Green or olive", { exact: true }).click();
@@ -133,7 +137,7 @@ test("Back stays inside the flow, also after a reload", async ({ page }) => {
     page.getByRole("heading", { name: "Three things before your selfie" }),
   ).toBeVisible();
   await upload();
-  await expect(page.getByText("Question 1 of 4")).toBeVisible();
+  await expect(page.getByText("Question 1 of 4")).toBeVisible({ timeout: 30_000 });
   await page.goBack();
   await expect(
     page.getByRole("heading", { name: "Three things before your selfie" }),
@@ -333,7 +337,7 @@ async function sentParts(page: Page): Promise<Map<string, Buffer>> {
   const upload = page.getByLabel("Upload a photo");
   await expect(upload).toBeEnabled();
   await upload.setInputFiles(FACE);
-  await expect(page.getByText("Question 1 of 4")).toBeVisible();
+  await expect(page.getByText("Question 1 of 4")).toBeVisible({ timeout: 30_000 });
   for (const label of ["Green or olive", "Gold", "Tans easily, rarely burns"])
     await page.getByText(label, { exact: true }).click();
   await page.getByText("Medium or light brown", { exact: true }).click();
