@@ -49,6 +49,17 @@ describe("the page", () => {
     expect(html).toContain("What season am I?");
   });
 
+  /** {@link openspec/specs/quiz-page/spec.md#scenario-the-saved-result-answer-names-the-analytics} */
+  it("answers Is my result saved? with what the analytics record", () => {
+    const answer = html.match(
+      /<summary[^>]*>Is my result saved\?<\/summary><div[^>]*>([\s\S]*?)<\/div><\/details>/,
+    )?.[1];
+    expect(answer).toBe(
+      "We save no report: your result is worked out in your browser. Our analytics record your answers and your season family anonymously. Add a selfie to get a full report.",
+    );
+    expect(html).not.toContain("No. Your result is worked out");
+  });
+
   /** {@link openspec/specs/quiz-page/spec.md#scenario-the-quiz-page-is-indexed} */
   it("declares its route's metadata", () => {
     expect(metadata.title).toBe("Color analysis quiz: what season am I? · Seasonly");

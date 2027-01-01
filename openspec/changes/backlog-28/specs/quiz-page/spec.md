@@ -9,7 +9,7 @@ Below the quiz, the page SHALL show the content of its approved canvas board "Qu
 - the four season families, linking to all 12 season pages;
 - a short list of questions and answers in How it works' expandable style, one of them answering "What season am I?" and one answering "Is my result saved?".
 
-The answer to "Is my result saved?" SHALL be, in the words of canvas v97 board Quiz page: "We save no report: your result is worked out in your browser. Our analytics record your answers and your season family anonymously. Add a selfie to get a full report." It SHALL NOT open with a bare "No.", since the analytics keep the result (analytics, "The quiz page reports its result without the answers") and the taps on the answers.
+The answer to "Is my result saved?" SHALL be, in the words of canvas v98 board Quiz page: "We save no report: your result is worked out in your browser. Our analytics record your answers and your season family anonymously. Add a selfie to get a full report." It SHALL NOT open with a bare "No.", since the analytics keep the result (analytics, "The quiz page reports its result without the answers") and the taps on the answers.
 
 Its main content, counted without the site header and footer and without the quiz's own options, SHALL hold at least 250 words. It SHALL render no bracketed upper-case placeholder text and no photo slot showing a label instead of an image. The page SHALL be marked ready in the route map, so it carries no `noindex`, states its canonical URL and is listed in the sitemap.
 

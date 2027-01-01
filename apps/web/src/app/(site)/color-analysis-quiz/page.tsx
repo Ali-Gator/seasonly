@@ -43,7 +43,7 @@ const FAQ: FaqItem[] = [
   ],
   [
     "Is my result saved?",
-    "No. Your result is worked out in your browser, and no report is saved. Add a selfie to get a full report.",
+    "We save no report: your result is worked out in your browser. Our analytics record your answers and your season family anonymously. Add a selfie to get a full report.",
   ],
   [
     "Is it free?",
