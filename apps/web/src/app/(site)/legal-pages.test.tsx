@@ -96,6 +96,23 @@ describe("/privacy", () => {
     }
   });
 
+  /** {@link openspec/specs/legal-pages/spec.md#scenario-what-sentry-receives} */
+  it("says what Sentry receives, in its own row", () => {
+    const row = text(privacyHtml.match(/<dt[^>]*>Sentry, Germany<\/dt>[\s\S]*?<\/dd>/)?.[0] ?? "");
+    for (const item of [
+      "Error reports",
+      "timings of about one in ten page loads and taps",
+      "the page address",
+      "your browser",
+      "your device",
+      "your IP address",
+      "your approximate location",
+      "can include a report id or your quiz answers",
+    ]) {
+      expect(row).toContain(item);
+    }
+  });
+
   /** {@link openspec/specs/legal-pages/spec.md#scenario-asking-for-deletion} */
   it("gives the operator, the contact address, what to send and the 30-day answer", () => {
     expect(privacy).toMatch(/run by an individual in Bulgaria/);

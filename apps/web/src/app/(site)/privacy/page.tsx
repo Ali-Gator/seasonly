@@ -31,7 +31,7 @@ const SERVICES: [service: string, gets: string, kept: string][] = [
   ],
   [
     "Sentry, Germany",
-    "Error reports with the page address and your browser, which can include a report id.",
+    "Error reports, and timings of about one in ten page loads and taps, with the page address, your browser, your device, your IP address and your approximate location. They can include a report id or your quiz answers.",
     "30 days.",
   ],
   [
