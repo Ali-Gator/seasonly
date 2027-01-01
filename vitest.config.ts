@@ -10,8 +10,9 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    // PGlite boots a WASM Postgres per test; two files booting at once can pass 5 s on a laptop.
-    testTimeout: 15_000,
+    // Two of the six database test files boot PGlite (a WASM Postgres) per test; a busy machine
+    // passed 15 s.
+    testTimeout: 30_000,
     include: [
       "scripts/**/*.test.ts",
       "packages/*/src/**/*.test.ts",
