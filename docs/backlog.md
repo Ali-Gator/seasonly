@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-139**
+_Next id:_ **BL-143**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -96,9 +96,9 @@ fold items in.
   requirement "Eye whites that cannot be measured do not reject a photo".
   _Refs:_ `packages/analysis/src/sampling/index.ts`, `openspec/changes/archive/*-backlog-1/design.md` · _Status:_ deferred —
   until about 50 production `photo_checked` events (PostHog, excluding preview hosts and Oleg's own
-  sessions) reach the eye-white step after the backlog-1 deploy; 39 so far from 19
-  people, 0 null. Counted on host `seasonly.me` only: Oleg's own sessions cannot be told apart, so
-  39 is an upper bound (backlog-26 triage, 2026-12-31)
+  sessions) reach the eye-white step after the backlog-1 deploy; 42 so far from at most
+  20 people, 0 null. Counted on host `seasonly.me` only: Oleg's own sessions cannot be told apart, so
+  42 is an upper bound (backlog-28 triage, 2027-01-01)
 
 ## Privacy
 
@@ -109,6 +109,23 @@ fold items in.
   it needs approval.
   _Refs:_ `apps/web/src/app/(site)/how-it-works/page.tsx`, `apps/web/src/lib/site-content/content.test.tsx`,
   `apps/web/src/lib/capture/events.ts`, `backlog-27` (design.md, Decision 6) · _Status:_ open — found 2027-01-01
+
+- **[BL-139] `/privacy` leaves out Sentry's page-load traces** — the Sentry row names error reports
+  only, but one page load in ten is traced with no error: page address, browser, device, city, and on
+  click timings the IP address. The address can carry the quiz answers, from the quiz page's hand-off.
+  _Refs:_ `apps/web/src/app/(site)/privacy/page.tsx`, `apps/web/src/lib/observability/sentry.ts`,
+  `openspec/specs/legal-pages/spec.md` · _Status:_ open — found in backlog-28 triage, 2027-01-01
+
+- **[BL-140] `/privacy` says a quiz-only person leaves only a report** — "If you skip the photo, we
+  store only your report" is false once they give an email address or tap Premium: both are stored for
+  any report. It means that there is no face crop.
+  _Refs:_ `apps/web/src/app/(site)/privacy/page.tsx`, `apps/web/src/app/api/reports/[id]/email/route.ts`
+  · _Status:_ open — found in backlog-28 triage, 2027-01-01
+
+- **[BL-141] The quiz page answers "Is my result saved?" with a bare "No."** — no report is saved, but
+  PostHog gets the season family (`quiz_page_completed`) and the tapped answers, and keeps them.
+  _Refs:_ `apps/web/src/app/(site)/color-analysis-quiz/page.tsx`, `quiz-page.tsx` · _Status:_ open —
+  found in backlog-28 triage, 2027-01-01
 
 ## Code quality
 
@@ -123,6 +140,12 @@ fold items in.
   deferred — until the TikTok account has 1,000 followers and its bio link
 
 ## Design / UX
+
+- **[BL-142] The analyzing step claims photo work when there is no photo** — on the quiz-only path it
+  still ticks off "Checked the light in your photo" and "Found your skin, eye and hair colors", though
+  the request carries the answers only.
+  _Refs:_ `apps/web/src/app/(flow)/analyze/_reveal/steps.tsx` (`Analyzing`),
+  `openspec/specs/season-reveal/spec.md` · _Status:_ open — found in backlog-28 triage, 2027-01-01
 
 - **[BL-32] Pre-fill `/analyze` from the plugin's answers** — the plugin's link opens the quiz
   fresh, so a chat user answers the four questions twice. `/analyze` already accepts the four answers
