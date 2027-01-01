@@ -1,8 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { Icon } from "@/components/ds";
+
 import type { Result } from "../flow-state";
-import { Blocked, Reveal } from "./steps";
+import { Analyzing, Blocked, Reveal } from "./steps";
 
 const result = (reportId: string | null, agreement: Result["agreement"] = "agree"): Result => ({
   kind: "result",
@@ -19,6 +21,37 @@ const text = (r: Result) =>
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;/g, "'")
     .replace(/\s+/g, " ");
+
+describe("Analyzing", () => {
+  const steps = (html: string) => html.match(/<li\b.*?<\/li>/g) ?? [];
+  const words = (html: string) => html.replace(/<[^>]+>/g, "");
+
+  /** {@link openspec/specs/season-reveal/spec.md#scenario-analyzing-with-a-photo} */
+  it("shows the face crop and four step lines, the two about the photo done", () => {
+    const out = renderToStaticMarkup(<Analyzing cropUrl="blob:crop" />);
+    expect(out).toMatch(/<img[^>]*src="blob:crop"/);
+    const lines = steps(out);
+    expect(lines.map(words)).toEqual([
+      "Checked the light in your photo",
+      "Found your skin, eye and hair colors",
+      "Weighing your quiz answers",
+      "Matching you to a season",
+    ]);
+    const check = renderToStaticMarkup(<Icon name="check" size={18} />);
+    expect(lines.map((line) => line.includes(check))).toEqual([true, true, false, false]);
+  });
+
+  /** {@link openspec/specs/season-reveal/spec.md#scenario-analyzing-without-a-photo} */
+  it("shows only the two quiz lines, no image and nothing about a photo, without a photo", () => {
+    const out = renderToStaticMarkup(<Analyzing cropUrl={null} />);
+    expect(steps(out).map(words)).toEqual([
+      "Weighing your quiz answers",
+      "Matching you to a season",
+    ]);
+    expect(out).not.toContain("<img");
+    expect(words(out)).not.toMatch(/photo/i);
+  });
+});
 
 describe("Reveal", () => {
   /** {@link openspec/specs/season-reveal/spec.md#requirement-the-reveal-shows-the-season-family} */

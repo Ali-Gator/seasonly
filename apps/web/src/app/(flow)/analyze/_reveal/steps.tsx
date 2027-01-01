@@ -26,8 +26,12 @@ export function Analyzing({ cropUrl }: { cropUrl: string | null }) {
   const percent = Math.round(90 * (1 - Math.exp(-elapsed / 7)));
   const left = ESTIMATE_S - elapsed;
   const lines: [string, "done" | "current" | "next"][] = [
-    ["Checked the light in your photo", "done"],
-    ["Found your skin, eye and hair colors", "done"],
+    ...(cropUrl
+      ? ([
+          ["Checked the light in your photo", "done"],
+          ["Found your skin, eye and hair colors", "done"],
+        ] as [string, "done"][])
+      : []),
     ["Weighing your quiz answers", elapsed < ESTIMATE_S / 2 ? "current" : "done"],
     ["Matching you to a season", elapsed < ESTIMATE_S / 2 ? "next" : "current"],
   ];

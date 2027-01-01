@@ -15,8 +15,8 @@ Every text is in design.md, "Design", and is copied word for word.
 - [x] 2.7 BL-139, BL-140 — the permanent `legal-pages` spec's Behavior text, which archive leaves alone: after the `backlog-27` sentence, one sentence that the user approved the Sentry row and the sentence about skipping the photo on 2027-01-01 (`backlog-28`), with the date `/privacy` now shows. Verify the date matches the page
 - [x] 2.8 BL-141 — a new test in `apps/web/src/app/(site)/color-analysis-quiz/page.test.tsx` that the answer to "Is my result saved?" is the new text and the old "No. Your result is worked out" is gone ({@link openspec/specs/quiz-page/spec.md#scenario-the-saved-result-answer-names-the-analytics}). It fails first
 - [x] 2.9 BL-141 — the answer in `apps/web/src/app/(site)/color-analysis-quiz/page.tsx`, until 2.8 passes
-- [ ] 2.10 BL-142 — two new tests in `apps/web/src/app/(flow)/analyze/_reveal/reveal.test.tsx` that render `Analyzing`: with a crop URL it shows the crop and all four lines ({@link openspec/specs/season-reveal/spec.md#scenario-analyzing-with-a-photo}), which passes already; with `null` it shows only "Weighing your quiz answers" and "Matching you to a season", no image and no "photo" ({@link openspec/specs/season-reveal/spec.md#scenario-analyzing-without-a-photo}), which fails first
-- [ ] 2.11 BL-142 — `Analyzing` in `apps/web/src/app/(flow)/analyze/_reveal/steps.tsx` leaves out the two photo lines when `cropUrl` is null, until 2.10 passes
+- [x] 2.10 BL-142 — two new tests in `apps/web/src/app/(flow)/analyze/_reveal/reveal.test.tsx` that render `Analyzing`: with a crop URL it shows the crop and all four lines ({@link openspec/specs/season-reveal/spec.md#scenario-analyzing-with-a-photo}), which passes already; with `null` it shows only "Weighing your quiz answers" and "Matching you to a season", no image and no "photo" ({@link openspec/specs/season-reveal/spec.md#scenario-analyzing-without-a-photo}), which fails first
+- [x] 2.11 BL-142 — `Analyzing` in `apps/web/src/app/(flow)/analyze/_reveal/steps.tsx` leaves out the two photo lines when `cropUrl` is null, until 2.10 passes
 
 ## 3. Verify, delete, review, archive, ship
 
