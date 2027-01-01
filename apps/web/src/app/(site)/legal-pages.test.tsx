@@ -77,6 +77,24 @@ describe("/privacy", () => {
     expect(privacy.match(/Kept: /g)?.length).toBe(9);
   });
 
+  /** {@link openspec/specs/legal-pages/spec.md#scenario-what-posthog-receives} */
+  it("says what PostHog receives, in its own row", () => {
+    const row = text(privacyHtml.match(/<dt[^>]*>PostHog, EU<\/dt>[\s\S]*?<\/dd>/)?.[0] ?? "");
+    for (const item of [
+      "your quiz answers",
+      "your photo check's outcome",
+      "your season",
+      "the site or link you came from",
+      "your browser",
+      "your device",
+      "your approximate location, worked out from your IP address",
+      "Report ids are hidden",
+      "it gets no email address",
+    ]) {
+      expect(row).toContain(item);
+    }
+  });
+
   /** {@link openspec/specs/legal-pages/spec.md#scenario-asking-for-deletion} */
   it("gives the operator, the contact address, what to send and the 30-day answer", () => {
     expect(privacy).toMatch(/run by an individual in Bulgaria/);
