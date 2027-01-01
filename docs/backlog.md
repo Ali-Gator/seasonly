@@ -102,31 +102,6 @@ fold items in.
 
 ## Privacy
 
-- **[BL-138] `/how-it-works` says nothing is uploaded before the quiz ends** — "Nothing is uploaded
-  until the photo passes the check and you finish the quiz" is true of the photo, but `photo_checked`
-  sends PostHog the skin and eye-white colors measured from it right after the check. Say that no
-  part of the photo is uploaded before then. It changes approved copy and edits an existing test, so
-  it needs approval.
-  _Refs:_ `apps/web/src/app/(site)/how-it-works/page.tsx`, `apps/web/src/lib/site-content/content.test.tsx`,
-  `apps/web/src/lib/capture/events.ts`, `backlog-27` (design.md, Decision 6) · _Status:_ open — found 2027-01-01
-
-- **[BL-139] `/privacy` leaves out Sentry's timings** — the Sentry row names error reports only, but
-  about one in ten page loads and taps is timed with no error: page address, browser, device, city,
-  and on taps the IP address. The address can carry the quiz answers, from the quiz page's hand-off.
-  _Refs:_ `apps/web/src/app/(site)/privacy/page.tsx`, `apps/web/src/lib/observability/sentry.ts`,
-  `openspec/specs/legal-pages/spec.md` · _Status:_ open — found in backlog-28 triage, 2027-01-01
-
-- **[BL-140] `/privacy` says a quiz-only person leaves only a report** — "If you skip the photo, we
-  store only your report" is false once they give an email address or tap Premium: both are stored for
-  any report. It means that there is no face crop.
-  _Refs:_ `apps/web/src/app/(site)/privacy/page.tsx`, `apps/web/src/app/api/reports/[id]/email/route.ts`
-  · _Status:_ open — found in backlog-28 triage, 2027-01-01
-
-- **[BL-141] The quiz page answers "Is my result saved?" with a bare "No."** — no report is saved, but
-  PostHog gets the season family (`quiz_page_completed`) and the tapped answers, and keeps them.
-  _Refs:_ `apps/web/src/app/(site)/color-analysis-quiz/page.tsx`, `quiz-page.tsx` · _Status:_ open —
-  found in backlog-28 triage, 2027-01-01
-
 ## Code quality
 
 - **[BL-143] Sentry's own sends are timed and stored as traces** — the server's custom fetch transport
@@ -147,12 +122,6 @@ fold items in.
   deferred — until the TikTok account has 1,000 followers and its bio link
 
 ## Design / UX
-
-- **[BL-142] The analyzing step claims photo work when there is no photo** — on the quiz-only path it
-  still ticks off "Checked the light in your photo" and "Found your skin, eye and hair colors", though
-  the request carries the answers only.
-  _Refs:_ `apps/web/src/app/(flow)/analyze/_reveal/steps.tsx` (`Analyzing`),
-  `openspec/specs/season-reveal/spec.md` · _Status:_ open — found in backlog-28 triage, 2027-01-01
 
 - **[BL-32] Pre-fill `/analyze` from the plugin's answers** — the plugin's link opens the quiz
   fresh, so a chat user answers the four questions twice. `/analyze` already accepts the four answers
