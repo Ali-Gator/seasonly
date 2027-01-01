@@ -670,9 +670,18 @@ describe("/how-it-works", () => {
       "Only a crop of your face is uploaded, after the photo passes the check and you finish the quiz.",
     );
     expect(text(out)).toContain(
-      "Nothing is uploaded until the photo passes the check and you finish the quiz.",
+      "The rest of your photo never leaves your phone. No part of the photo is uploaded until it passes the check and you finish the quiz.",
     );
     expect(text(out)).not.toMatch(/you agree/i);
+  });
+
+  /** {@link openspec/specs/site-content/spec.md#scenario-the-upload-note-speaks-of-the-photo-only} */
+  it("speaks only of the photo in the upload note", () => {
+    expect(text(out)).toContain(
+      "The rest of your photo never leaves your phone. No part of the photo is uploaded until it passes the check and you finish the quiz.",
+    );
+    expect(text(out)).not.toContain("Nothing is uploaded until");
+    expect(text(out)).not.toContain("The background and the rest of the photo");
   });
 
   /** {@link openspec/specs/site-content/spec.md#scenario-the-faq-names-googles-copy} */

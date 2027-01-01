@@ -167,8 +167,8 @@ export default function Page() {
           Your photo, then gone
         </h2>
         <Note icon="lock" title="Only a crop of your face is uploaded">
-          The background and the rest of the photo stay on your phone. Nothing is uploaded until the
-          photo passes the check and you finish the quiz.
+          The rest of your photo never leaves your phone. No part of the photo is uploaded until it
+          passes the check and you finish the quiz.
         </Note>
         <Note icon="clock" title="Deleted within 24 hours">
           We keep your report, not your photo.
