@@ -1,11 +1,11 @@
 ## Why
 
-Five sentences on the site say something the code does not do. `/how-it-works` says nothing is uploaded before the quiz ends and that the background stays on the phone; `/privacy` leaves out Sentry's page-load traces and says a person without a photo leaves only a report; the quiz page answers "Is my result saved?" with "No."; and the analyzing step ticks off work on a photo that was never given.
+Five sentences on the site say something the code does not do. `/how-it-works` says nothing is uploaded before the quiz ends and that the background stays on the phone; `/privacy` leaves out Sentry's timings and says a person without a photo leaves only a report; the quiz page answers "Is my result saved?" with "No."; and the analyzing step ticks off work on a photo that was never given.
 
 ## What Changes
 
 - The upload note on `/how-it-works` speaks of the photo only (BL-138).
-- The Sentry row on `/privacy` names the load times, the device, the IP address and the location (BL-139). What is collected does not change.
+- The Sentry row on `/privacy` names the timings of page loads and taps, the device, the IP address and the location (BL-139). What is collected does not change.
 - `/privacy` says that without a photo there is no face crop to store (BL-140).
 - The quiz page's "Is my result saved?" says what the analytics keep (BL-141).
 - The analyzing step shows its two photo lines only when there is a photo (BL-142).
@@ -16,12 +16,12 @@ Five sentences on the site say something the code does not do. `/how-it-works` s
 | Id     | Title                                                         | Lane |
 | ------ | ------------------------------------------------------------- | ---- |
 | BL-138 | `/how-it-works` says nothing is uploaded before the quiz ends | B, C |
-| BL-139 | `/privacy` leaves out Sentry's page-load traces               | B, C |
+| BL-139 | `/privacy` leaves out Sentry's timings                        | B, C |
 | BL-140 | `/privacy` says a quiz-only person leaves only a report       | B    |
 | BL-141 | The quiz page answers "Is my result saved?" with a bare "No." | B, C |
 | BL-142 | The analyzing step claims photo work when there is no photo   | B, C |
 
-Selection: no argument. BL-138 was the only open item. Its investigator also read every sentence on the site about the photo, the colors, the answers and the analytics against the code, and found the other four. They were logged in this triage and checked again in the code, and for BL-139 in Sentry, by the planning agent; they had no investigator of their own.
+Selection: no argument. BL-138 was the only open item. Its investigator also read every sentence on the site about the photo, the colors, the answers and the analytics against the code, and found the other four. They were logged in this triage and checked again in the code, and for BL-139 in Sentry, by the planning agent; they had no investigator of their own. Checking Sentry also turned up BL-143 (Sentry's own sends are stored as traces), logged and not in this batch.
 
 **Parked,** their triggers read again on 2027-01-01 without a subagent each, since `backlog-27` triaged them the same day:
 
@@ -31,7 +31,7 @@ Selection: no argument. BL-138 was the only open item. Its investigator also rea
 - BL-13, BL-39, BL-50, BL-102: wait for more labeled people or photos. The set has not grown since 2026-10-13.
 - BL-54: waits for 1,000 TikTok followers. Not checked.
 
-**Base branch:** `origin/main` at 188f0e3. BL-139 to BL-142 are logged on this branch, in the commit that adds this change.
+**Base branch:** `origin/main` at 188f0e3. BL-139 to BL-143 are logged on this branch.
 
 **Approved test edits** (design.md, Decision 1):
 

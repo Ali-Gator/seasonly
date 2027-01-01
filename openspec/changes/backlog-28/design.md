@@ -32,11 +32,12 @@ In `SERVICES`, `apps/web/src/app/(site)/privacy/page.tsx`, the second field of t
 
 **What Sentry gets today** (project `seasonly`, read 2027-01-01):
 
-- `tracesSampleRate: 0.1` in `baseSentryOptions` applies to every runtime, so one page load in ten is timed with no error.
-- Page-load and navigation timings carry the full address with its query, the browser, the system, the device and the city. Click timings also carry the IP address (`client.address`).
-- The address is read before the flow cleans it: production has `/analyze?start=camera`, which `flow.tsx` strips in the same call as the quiz answers. The quiz page's selfie button links to `/analyze?veins=…` through the same client navigation, so the answers can be in it. None was found in 90 days, which at this traffic and sampling proves nothing.
-- Server timings keep header names, but the values for the IP address, the city, the cookies and the authorization are stored as `[Filtered]`. Plugin calls show only the chat app's own server. So the plugin section of `/privacy` does not change.
-- No production error event is in the last 90 days, so what an error carries comes from the code: `extra: { reportId }`, and the page address.
+- `tracesSampleRate: 0.1` in `baseSentryOptions` applies to every runtime, so about one in ten page loads and taps is timed with no error.
+- Page-load and navigation timings carry the full address with its query, the browser, the system, the device and the city. Tap timings (`ui.interaction.click`) also carry the IP address (`client.address`) and the CSS classes of the element tapped, never which answer it was.
+- The address is read before the flow cleans it: production has `/analyze?start=camera`, which `flow.tsx` strips in the same call as the quiz answers. The quiz page's selfie button links to `/analyze?veins=…` through the same client navigation, so the answers can be in it. None was found in the 30 days that Sentry keeps, which at this traffic and sampling proves nothing.
+- Server timings keep header names, but the values for the IP address, the city, the cookies and the authorization are stored as `[Filtered]`. Plugin calls show only the chat app's own server. No span holds a tool argument, a prompt or the model's text. So the plugin section of `/privacy` does not change.
+- Timings of the requests that store a face crop name the file, which is the report id.
+- No production error event is in the 30 days that Sentry keeps, so what an error carries comes from the code: `extra: { reportId }`, and the page address.
 
 ### BL-140: no photo, no face crop
 
@@ -61,10 +62,10 @@ In `Analyzing`, `apps/web/src/app/(flow)/analyze/_reveal/steps.tsx`, the first t
 
 ## Design
 
-**MVP canvas version 97** (1798814681-b920), edited in place by the agent. The texts:
+**MVP canvas version 98** (1798815063-e85b), edited in place by the agent (97 held an earlier Sentry row). The texts:
 
 - **BL-138**, board "17 /how-it-works", the note: The rest of your photo never leaves your phone. No part of the photo is uploaded until it passes the check and you finish the quiz.
-- **BL-139**, boards "20 Legal page · /privacy and /terms" at 375 and 1280, the Sentry row: Error reports, and load times from about one page load in ten, with the page address, your browser, your device, your IP address and your approximate location. The address can include a report id or your quiz answers.
+- **BL-139**, boards "20 Legal page · /privacy and /terms" at 375 and 1280, the Sentry row: Error reports, and timings of about one in ten page loads and taps, with the page address, your browser, your device, your IP address and your approximate location. They can include a report id or your quiz answers.
 - **BL-140**, on no board: If you skip the photo, there is no face crop to store.
 - **BL-141**, boards "23 /color-analysis-quiz · question 1" at 375 and 1280, the FAQ: We save no report: your result is worked out in your browser. Our analytics record your answers and your season family anonymously. Add a selfie to get a full report.
 - **BL-142**, new board "07b Analyzing · no photo" at 375 (`AnalyzingNoPhoto.dc.html`): board 07 without the crop, the first two lines and the button.
@@ -87,6 +88,7 @@ In `Analyzing`, `apps/web/src/app/(flow)/analyze/_reveal/steps.tsx`, the first t
 - **Trade-off:** turning them off sends less, but loses the page speed traces and the only source that shows abuse of `/api/mcp` (BL-33). The row would change anyway, since errors carry the browser, the device and the location too.
 - **Recommendation:** name them.
 - **Answer:** name them (user, 2027-01-01).
+- **Corrected later:** the first wording named page loads only. A last check found that taps are timed too, and that the report id is not only in the address. The user approved the corrected row under "Design" (2027-01-01).
 
 ### Decision 3: BL-140, the sentence about skipping the photo
 

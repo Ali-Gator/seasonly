@@ -8,7 +8,7 @@ Every text is in design.md, "Design", and is copied word for word.
 
 - [ ] 2.1 BL-138 — in `apps/web/src/lib/site-content/content.test.tsx`, the assertion on "Nothing is uploaded until the photo passes the check and you finish the quiz." in "says the crop is uploaded after the check and the quiz, with no agreement step" takes the new note (existing-test edit, approved: design.md Decision 1). Beside it, a new test that the page holds the new note, no "Nothing is uploaded until" and no "The background and the rest of the photo" ({@link openspec/specs/site-content/spec.md#scenario-the-upload-note-speaks-of-the-photo-only}). Both fail first. No other existing assertion is edited
 - [ ] 2.2 BL-138 — the note in `apps/web/src/app/(site)/how-it-works/page.tsx`, until 2.1 passes
-- [ ] 2.3 BL-139 — a new test in `apps/web/src/app/(site)/legal-pages.test.tsx` that finds the Sentry row as the PostHog test finds its own, and expects it to name error reports, load times from about one page load in ten, the page address, the browser, the device, the IP address, the approximate location, and that the address can include a report id or the quiz answers ({@link openspec/specs/legal-pages/spec.md#scenario-what-sentry-receives}). It fails first. The existing cases are not edited
+- [ ] 2.3 BL-139 — a new test in `apps/web/src/app/(site)/legal-pages.test.tsx` that finds the Sentry row as the PostHog test finds its own, and expects it to name error reports, timings of about one in ten page loads and taps, the page address, the browser, the device, the IP address, the approximate location, and that they can include a report id or the quiz answers ({@link openspec/specs/legal-pages/spec.md#scenario-what-sentry-receives}). It fails first. The existing cases are not edited
 - [ ] 2.4 BL-139 — the Sentry row in `apps/web/src/app/(site)/privacy/page.tsx`, until 2.3 passes
 - [ ] 2.5 BL-140 — a new test in `legal-pages.test.tsx` that `/privacy` says "If you skip the photo, there is no face crop to store." and not "we store only your report" ({@link openspec/specs/legal-pages/spec.md#scenario-skipping-the-photo}). It fails first
 - [ ] 2.6 BL-140 — the sentence in `apps/web/src/app/(site)/privacy/page.tsx`, until 2.5 passes. "Last updated" on `/privacy` becomes the ship date, `/terms` keeps its own
@@ -21,7 +21,7 @@ Every text is in design.md, "Design", and is copied word for word.
 ## 3. Verify, delete, review, archive, ship
 
 - [ ] 3.1 `pnpm fix`, `pnpm test`, `pnpm test:eval`. No input of the eval changes, so `results.json` must not be stale; if it is, find out why before `pnpm eval:run`
-- [ ] 3.2 In the local app at 375: the note on `/how-it-works`, the Sentry row on `/privacy` and the FAQ on `/color-analysis-quiz` read as on canvas version 97, the last two at 1280 too. The analyzing step without a photo matches board 07b
+- [ ] 3.2 In the local app at 375: the note on `/how-it-works`, the Sentry row on `/privacy` and the FAQ on `/color-analysis-quiz` read as on canvas version 98, the last two at 1280 too. The analyzing step without a photo matches board 07b
 - [ ] 3.3 Delete the bullets BL-138, BL-139, BL-140, BL-141 and BL-142 from `docs/backlog.md`
 - [ ] 3.4 `/code-review high` in a fresh subagent; fix, log the rest as new BL items
 - [ ] 3.5 Archive (`/opsx:archive` flow, no Tracker), preflight, push, PR, auto-merge with a merge commit

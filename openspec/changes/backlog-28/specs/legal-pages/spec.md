@@ -39,7 +39,7 @@ It SHALL say that the full photo never leaves the device. It SHALL say that face
 - Google, through Vercel AI Gateway: the face crop, the season, the measured traits and the quiz answers, for the report text (a quiz-only analysis sends nothing). Google does not train on them, but may keep them for a limited time to monitor abuse;
 - Resend: the address and the report email;
 - PostHog, EU: anonymous steps through the site, including the quiz answers, the photo check's outcome, the skin and eye-white colors measured from the photo, and the season; also the site or link the person came from, the browser, the device and the approximate location, worked out from the IP address. Report ids are masked, and it gets no email address. It sets a first-party cookie;
-- Sentry, Germany: error reports, and load times from about one page load in ten, with the page address, the browser, the device, the IP address and the approximate location. The address can include a report id or the quiz answers;
+- Sentry, Germany: error reports, and timings of about one in ten page loads and taps, with the page address, the browser, the device, the IP address and the approximate location. They can include a report id or the quiz answers;
 - jsDelivr and Google Cloud Storage: the browser downloads the face-detection code and model from them, so they see the visitor's IP address.
 - Google, through the face-detection code: MediaPipe sends Google a usage log from the browser (which task ran and how long it took, never the photo), so Google sees the visitor's IP address. MediaPipe offers no switch to turn it off.
 
@@ -67,4 +67,4 @@ A service that receives data and is missing from the list is a defect in the pag
 #### Scenario: What Sentry receives
 
 - **WHEN** a person reads the Sentry row of `/privacy`
-- **THEN** it names error reports and load times from about one page load in ten, the page address, the browser, the device, the IP address and the approximate location, and says that the address can include a report id or the quiz answers
+- **THEN** it names error reports and timings of about one in ten page loads and taps, the page address, the browser, the device, the IP address and the approximate location, and says that they can include a report id or the quiz answers
