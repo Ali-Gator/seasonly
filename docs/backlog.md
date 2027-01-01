@@ -104,7 +104,8 @@ fold items in.
 
 - **[BL-137] `/privacy` leaves out much of what PostHog receives** — the PostHog row says "anonymous
   steps", but PostHog also gets the quiz answers (from clicks on the options), the photo check's
-  outcome, the season, and the browser, device and approximate location. Name them in the row; what
+  outcome, the season, the site or link the person came from, and the browser, device and approximate
+  location. Name them in the row; what
   is collected stays as it is (Oleg, 2027-01-01).
   _Refs:_ `apps/web/src/app/(site)/privacy/page.tsx`, `openspec/specs/legal-pages/spec.md`,
   `backlog-27` triage · _Status:_ open — found 2027-01-01

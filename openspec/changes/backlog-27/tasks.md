@@ -4,7 +4,7 @@
 
 ## 2. Fixes — one subagent at a time, serially
 
-- [ ] 2.1 BL-137 — a new test in `apps/web/src/app/(site)/legal-pages.test.tsx` that finds the PostHog row and expects it to name the quiz answers, the photo check's outcome, the season, the browser, the device and the approximate location worked out from the IP address, the hidden report ids and no email address ({@link openspec/specs/legal-pages/spec.md#scenario-what-posthog-receives}). It fails first. The existing cases are not edited
+- [ ] 2.1 BL-137 — a new test in `apps/web/src/app/(site)/legal-pages.test.tsx` that finds the PostHog row and expects it to name the quiz answers, the photo check's outcome, the season, the site or link the person came from, the browser, the device and the approximate location worked out from the IP address, the hidden report ids and no email address ({@link openspec/specs/legal-pages/spec.md#scenario-what-posthog-receives}). It fails first. The existing cases are not edited
 - [ ] 2.2 BL-137 — the PostHog row in `apps/web/src/app/(site)/privacy/page.tsx`, with the copy of design.md word for word, until 2.1 passes; "Last updated" on `/privacy` becomes the ship date, `/terms` keeps its own
 - [ ] 2.3 BL-137 — the permanent `legal-pages` spec's Behavior text, which archive leaves alone: after the 2026-10-30 entry, one sentence that the user approved the PostHog row on 2027-01-01 (`backlog-27`) and that only `/privacy`'s date moved. Verify the date matches the page
 - [ ] 2.4 BL-135 — `testTimeout: 30_000` in `vitest.config.ts` and its comment corrected: two of the six database test files start PGlite per test, and a busy machine passed 15 s. `pnpm test:unit` is green with no test file changed

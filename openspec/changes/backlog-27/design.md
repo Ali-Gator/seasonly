@@ -24,7 +24,10 @@ In `SERVICES`, `apps/web/src/app/(site)/privacy/page.tsx`, the second field of t
 - **Quiz answers.** Automatic click capture records the option tapped: 383 events from 18 people on `/analyze` and 116 from 8 people on `/color-analysis-quiz` since 2026-10-12. Two more ways exist in the code with no production event so far: the quiz page's hand-off address (`/analyze?veins=…`), which the `analytics` spec describes, and `quiz_no_result`, which carries `answers` on purpose.
 - **Season:** `analysis_result` carries it.
 - **Photo check's outcome:** `photo_checked` carries the problem, the face width and count, the source and the outline's outcome. Never the photo.
+- **Where the visitor came from:** the referring site and campaign tags such as `utm_source`. 161 of 521 page views carry an outside site. The report ids in them are masked.
 - **Browser, device, system and approximate location:** PostHog adds them to events, the location down to city and postal code.
+
+Checked and not collected: session recording is off with no recordings stored, and PostHog drops the IP address after it works out the location (`anonymize_ips`; no event carries `$ip`). No other page or the plugin's listing says that answers stay out of the analytics.
 
 The `analytics` spec's sentences that certain events do not carry the answers stay true: they are about those events.
 
@@ -80,9 +83,9 @@ The user finished the third chat; their screenshot shows the card, not the steps
 
 ## Design
 
-**BL-137, MVP canvas version 91** (1798808795-4c42), edited in place by the agent: boards "20 Legal page · /privacy and /terms" at 375 (`Legal.dc.html`) and 1280 (`Legal-1280.dc.html`), light, the PostHog row only.
+**BL-137, MVP canvas version 93** (1798809673-2284), edited in place by the agent: boards "20 Legal page · /privacy and /terms" at 375 (`Legal.dc.html`) and 1280 (`Legal-1280.dc.html`), light, the PostHog row only.
 
-- **Gets:** Anonymous steps through the site, including your quiz answers, your photo check's outcome and your season. Also your browser, your device and your approximate location, worked out from your IP address. Report ids are hidden, and it gets no email address. It sets one first-party cookie.
+- **Gets:** Anonymous steps through the site, including your quiz answers, your photo check's outcome and your season. Also the site or link you came from, your browser, your device and your approximate location, worked out from your IP address. Report ids are hidden, and it gets no email address. It sets one first-party cookie.
 - **Kept:** up to 7 years.
 
 **Approved:** Oleg, 2027-01-01, through the wording in Decision 2
@@ -100,7 +103,8 @@ The user finished the third chat; their screenshot shows the card, not the steps
 
 - **Options:** the full list, in the wording under "Design"; the same row without the browser, device and location. The agent edits the canvas in place, or the user does.
 - **Recommendation:** the full list, edited by the agent.
-- **Answer:** the full list, and the agent edits the canvas (user, 2027-01-01).
+- **Added later:** the first wording left out the site or link a visitor came from, which a last check found. Options: add it, or keep the text. Recommendation: add it.
+- **Answer:** the full list, with the site or link added, and the agent edits the canvas (user, 2027-01-01).
 
 ### Decision 3: BL-136, editing existing tests
 

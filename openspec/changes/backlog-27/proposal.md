@@ -1,6 +1,6 @@
 ## Why
 
-`/privacy` tells people less about PostHog than PostHog receives: it says "anonymous steps", while the quiz answers, the photo check's outcome, the season, the device and the approximate location go there too. Two test limits are also too short for a busy machine or a slow download, and two watch items have their answer.
+`/privacy` tells people less about PostHog than PostHog receives: it says "anonymous steps", while the quiz answers, the photo check's outcome, the season, the site they came from, the device and the approximate location go there too. Two test limits are also too short for a busy machine or a slow download, and two watch items have their answer.
 
 ## What Changes
 
